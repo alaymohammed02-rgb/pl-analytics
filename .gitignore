@@ -8,3 +8,5 @@ tests/theme/champions_generated.json
 tests/**/shots/
 tests/**/*.png
 node_modules/
+poker/node_modules/
+poker/data/

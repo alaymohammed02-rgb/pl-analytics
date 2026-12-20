@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="robots" content="noindex, nofollow">
+<title>Hold'em Lab · play money</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header id="topbar">
+  <button id="homeBtn" class="link" type="button" aria-label="Home">♠ Hold'em Lab</button>
+  <span id="roomName"></span>
+  <span id="conn" class="conn off" role="status" aria-live="polite">offline</span>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <p class="banner">Private experimentation platform. <strong>Play money only</strong>: chips have no value and cannot be bought, sold or cashed out.</p>
+    <div class="card">
+      <h2>Access</h2>
+      <label>Server access code <input id="accessCode" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">Printed in the server console when it starts. Needed to create rooms and run experiments; guests join with an invitation link instead.</p>
+    </div>
+    <div class="card">
+      <h2>New table</h2>
+      <label>Name <input id="newName" maxlength="24" value="Private table"></label>
+      <div class="row">
+        <label>Starting stack <input id="newStack" type="number" min="1" value="10000"></label>
+        <label>Small blind <input id="newSb" type="number" min="0" value="50"></label>
+        <label>Big blind <input id="newBb" type="number" min="1" value="100"></label>
+      </div>
+      <button id="createRoom" type="button" class="primary">Create table</button>
+    </div>
+    <div class="card">
+      <h2>Join</h2>
+      <label>Invitation link <input id="joinLink" placeholder="http://…/#room=…&amp;t=…" spellcheck="false"></label>
+      <button id="joinBtn" type="button">Join</button>
+    </div>
+    <div class="card">
+      <h2>Experiments</h2>
+      <p>Run thousands of bot-vs-bot hands with recorded seeds, duplicate mode and confidence intervals.</p>
+      <button id="openLab" type="button">Open the lab</button>
+    </div>
+    <p id="homeMsg" class="msg" role="alert"></p>
+    <p id="sandboxInfo" class="hint"></p>
+  </section>
+
+  <!-- TABLE -->
+  <section id="room" class="screen hidden">
+    <nav class="tabs" role="tablist">
+      <button type="button" data-tab="tablePane" class="on" role="tab">Table</button>
+      <button type="button" data-tab="hostPane" id="hostTab" role="tab">Host</button>
+      <button type="button" data-tab="logPane" role="tab">Log</button>
+      <button type="button" data-tab="statsPane" role="tab">Stats</button>
+    </nav>
+    <div id="tablePane" class="pane">
+      <div id="notice" class="notice hidden"></div>
+      <div id="felt" class="felt">
+        <div id="seats"></div>
+        <div class="center">
+          <div id="handLabel" class="hlabel"></div>
+          <div id="board" class="board"></div>
+          <div id="pot" class="pot"></div>
+          <div id="result" class="result"></div>
+        </div>
+      </div>
+      <div id="me" class="me">
+        <div id="myCards" class="mycards"></div>
+        <div id="myInfo" class="myinfo"></div>
+      </div>
+      <div id="actions" class="actions hidden">
+        <div id="timer" class="timerbar"><span></span></div>
+        <div class="abtns">
+          <button id="foldBtn" type="button" class="act fold">Fold</button>
+          <button id="checkBtn" type="button" class="act check">Check</button>
+          <button id="raiseBtn" type="button" class="act raise">Raise</button>
+        </div>
+        <div id="raisePanel" class="raisepanel hidden">
+          <div class="presets">
+            <button type="button" data-frac="0.5">½ pot</button>
+            <button type="button" data-frac="0.75">¾ pot</button>
+            <button type="button" data-frac="1">Pot</button>
+            <button type="button" data-frac="all">All-in</button>
+          </div>
+          <div class="sizer">
+            <button id="minus" type="button" aria-label="Smaller">−</button>
+            <input id="raiseRange" type="range" aria-label="Raise to">
+            <button id="plus" type="button" aria-label="Larger">+</button>
+          </div>
+          <div class="sizer">
+            <label>Raise to <input id="raiseAmount" type="number" inputmode="numeric"></label>
+            <button id="confirmRaise" type="button" class="primary">Confirm</button>
+          </div>
+        </div>
+      </div>
+      <div id="seatBar" class="seatbar">
+        <div id="sitControls">
+          <label>Your name <input id="myName" maxlength="24"></label>
+          <p class="hint">Tap an empty seat to sit down.</p>
+          <details>
+            <summary>Play with my own browser bot</summary>
+            <p class="hint">Your code runs only in this browser, in a sandboxed frame and worker (no network, no access to this page). It sees exactly what you see. See BOT_API.md.</p>
+            <textarea id="browserBotCode" rows="6" spellcheck="false">function decide(view) {
+  // view.legal tells you what you may do
+  if (view.legal.check) return { type: 'check' };
+  return { type: 'call' };
+}</textarea>
+            <label class="inline"><input id="useBrowserBot" type="checkbox"> Sit as browser bot (autopilot)</label>
+          </details>
+        </div>
+        <div id="seatedControls" class="hidden">
+          <label class="inline"><input id="sitOutBox" type="checkbox"> Sit out next hands</label>
+          <label class="inline" id="autoWrap"><input id="autopilot" type="checkbox"> Browser bot autopilot</label>
+          <span id="botStatus" class="hint"></span>
+          <button id="leaveBtn" type="button">Leave seat</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hostPane" class="pane hidden">
+      <div class="card">
+        <h2>Session</h2>
+        <div class="row">
+          <button id="startBtn" type="button" class="primary">Start</button>
+          <button id="pauseBtn" type="button">Pause after this hand</button>
+          <button id="resetBtn" type="button">Reset session</button>
+        </div>
+        <p class="hint">Invitation link (share privately; anyone with it can watch and take a seat):</p>
+        <div class="row"><input id="inviteLink" readonly><button id="copyInvite" type="button">Copy</button></div>
+        <button id="downloadHistory" type="button">Download hand history (JSON)</button>
+      </div>
+      <div class="card">
+        <h2>Seats</h2>
+        <div id="hostSeats"></div>
+      </div>
+      <div class="card">
+        <h2>Settings</h2>
+        <form id="cfgForm" class="grid">
+          <label>Mode <select name="mode"><option value="cash">Normal</option><option value="duplicate">Duplicate (server bots only)</option></select></label>
+          <label>Stacks <select name="stackMode"><option value="carry">Carry over</option><option value="reset">Reset every hand</option></select></label>
+          <label>Starting stack <input name="startingStack" type="number" min="1"></label>
+          <label>Small blind <input name="smallBlind" type="number" min="0"></label>
+          <label>Big blind <input name="bigBlind" type="number" min="1"></label>
+          <label>Ante <input name="ante" type="number" min="0"></label>
+          <label>Human time (ms) <input name="humanTimeoutMs" type="number" min="1000"></label>
+          <label>Bot time (ms) <input name="botTimeoutMs" type="number" min="50"></label>
+          <label>Pause between hands (ms) <input name="interHandMs" type="number" min="300"></label>
+          <button type="submit">Save settings</button>
+        </form>
+        <p class="hint">Settings can be changed while the table is paused.</p>
+      </div>
+      <div class="card">
+        <h2>Upload a server bot</h2>
+        <p class="hint">Runs on the server in an isolated process (see SECURITY.md). Sandbox here: <span id="sbLevel"></span></p>
+        <label>Name <input id="upName" maxlength="24" value="My bot"></label>
+        <textarea id="upCode" rows="8" spellcheck="false">function decide(view) {
+  const L = view.legal;
+  if (L.raise && view.myCards[0][0] === view.myCards[1][0]) return { type: L.raiseKind, amount: L.raise.min };
+  return L.check ? { type: 'check' } : { type: 'call' };
+}</textarea>
+        <button id="uploadBtn" type="button">Check and upload</button>
+        <ul id="uploads"></ul>
+      </div>
+    </div>
+
+    <div id="logPane" class="pane hidden">
+      <div class="card"><h2>This hand</h2><ol id="handLog" class="log"></ol></div>
+      <div class="card"><h2>Recent hands</h2><ul id="recent" class="log"></ul></div>
+      <div class="card"><h2>Fairness</h2>
+        <p class="hint">Before each hand the server publishes the SHA-256 of the hand seed; after it (duplicate: after the last rotation of the board) it reveals the seed, so the deck can be re-created and checked.</p>
+        <ul id="seeds" class="log mono"></ul>
+      </div>
+    </div>
+
+    <div id="statsPane" class="pane hidden">
+      <div class="card"><h2>Session results</h2>
+        <div class="scroll"><table id="statsTable" class="stats"></table></div>
+        <p class="hint">bb/100 is the actual result. The 95% interval shows the statistical uncertainty: when it includes 0 the result is within noise.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section id="lab" class="screen hidden">
+    <div class="card">
+      <h2>Experiment</h2>
+      <div id="labParts"></div>
+      <button id="addPart" type="button">Add participant</button>
+      <form id="labForm" class="grid">
+        <label>Hands <input name="hands" type="number" min="1" value="2000"></label>
+        <label>Mode <select name="mode"><option value="duplicate">Duplicate</option><option value="cash">Normal (stacks reset every hand)</option></select></label>
+        <label>Starting stack <input name="startingStack" type="number" value="10000"></label>
+        <label>Small blind <input name="smallBlind" type="number" value="50"></label>
+        <label>Big blind <input name="bigBlind" type="number" value="100"></label>
+        <label>Ante <input name="ante" type="number" value="0"></label>
+        <label>Bot time (ms) <input name="botTimeoutMs" type="number" value="1000"></label>
+        <label>Seed (64 hex, empty = new) <input name="seed" spellcheck="false" maxlength="64"></label>
+      </form>
+      <div class="row">
+        <button id="runLab" type="button" class="primary">Run</button>
+        <button id="cancelLab" type="button" class="hidden">Cancel</button>
+      </div>
+      <progress id="labProgress" class="hidden" max="1" value="0"></progress>
+      <p id="labMsg" class="msg" role="alert"></p>
+    </div>
+    <div id="labResult" class="card hidden">
+      <h2>Results</h2>
+      <p id="labMeta" class="mono small"></p>
+      <div class="scroll"><table id="labTable" class="stats"></table></div>
+      <ul id="labNotes" class="hint"></ul>
+      <button id="labDownload" type="button">Download results (JSON)</button>
+    </div>
+  </section>
+</main>
+<iframe id="botFrame" title="browser bot sandbox" sandbox="allow-scripts" hidden></iframe>
+</body>
+</html>
