@@ -14,7 +14,7 @@ export function langOrEmpty(v) {
 export function langList(v) {
   if (!v) return [];
   const parts = String(v).split(',').map((x) => x.trim()).filter(Boolean);
-  if (parts.length > 20) throw new AppError('bad_request', 'too many languages');
+  if (parts.length > 50) throw new AppError('bad_request', 'too many languages');
   return [...new Set(parts.map(langOrEmpty).filter(Boolean))];
 }
 

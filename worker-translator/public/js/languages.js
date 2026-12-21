@@ -22,6 +22,25 @@ export const LANGUAGES = [
   { code: 'tl', en: 'Tagalog (Filipino)', ar: 'التاغالوغية (الفلبينية)', listed: true },
   { code: 'id', en: 'Indonesian', ar: 'الإندونيسية', listed: true },
   { code: 'ar', en: 'Arabic', ar: 'العربية', listed: true },
+  { code: 'am', en: 'Amharic', ar: 'الأمهرية', listed: false },
+  { code: 'so', en: 'Somali', ar: 'الصومالية', listed: false },
+  { code: 'sw', en: 'Swahili', ar: 'السواحلية', listed: true },
+  { code: 'ps', en: 'Pashto', ar: 'البشتو', listed: false },
+  { code: 'fa', en: 'Persian', ar: 'الفارسية', listed: true },
+  { code: 'si', en: 'Sinhala', ar: 'السنهالية', listed: false },
+  { code: 'my', en: 'Burmese', ar: 'البورمية', listed: false },
+  { code: 'zh', en: 'Chinese', ar: 'الصينية', listed: true },
+  { code: 'vi', en: 'Vietnamese', ar: 'الفيتنامية', listed: true },
+  { code: 'th', en: 'Thai', ar: 'التايلندية', listed: true },
+  { code: 'ko', en: 'Korean', ar: 'الكورية', listed: true },
+  { code: 'ja', en: 'Japanese', ar: 'اليابانية', listed: true },
+  { code: 'es', en: 'Spanish', ar: 'الإسبانية', listed: true },
+  { code: 'fr', en: 'French', ar: 'الفرنسية', listed: true },
+  { code: 'it', en: 'Italian', ar: 'الإيطالية', listed: true },
+  { code: 'de', en: 'German', ar: 'الألمانية', listed: true },
+  { code: 'pt', en: 'Portuguese', ar: 'البرتغالية', listed: true },
+  { code: 'ru', en: 'Russian', ar: 'الروسية', listed: true },
+  { code: 'tr', en: 'Turkish', ar: 'التركية', listed: true },
 ];
 
 export const CODES = LANGUAGES.map((l) => l.code);
@@ -34,7 +53,8 @@ const NAME_TO_CODE = {
   telugu: 'te', marathi: 'mr', kannada: 'kn', gujarati: 'gu', swahili: 'sw', amharic: 'am',
   turkish: 'tr', russian: 'ru', chinese: 'zh', french: 'fr', spanish: 'es', malay: 'ms',
   thai: 'th', vietnamese: 'vi', burmese: 'my', khmer: 'km', somali: 'so', oromo: 'om',
-  tigrinya: 'ti', uzbek: 'uz',
+  tigrinya: 'ti', uzbek: 'uz', german: 'de', italian: 'it', portuguese: 'pt', korean: 'ko',
+  japanese: 'ja', sinhalese: 'si', myanmar: 'my', mandarin: 'zh',
 };
 
 /** Normalise "en-US", "EN", "english", "fil" to a short lowercase code, or '' if unusable. */

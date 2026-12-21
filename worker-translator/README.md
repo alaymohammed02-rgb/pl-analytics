@@ -71,7 +71,7 @@ Preset choices: Urdu, Hindi, Bengali, English, Nepali, Malayalam, Tamil, Punjabi
 Arabic. Any other language the recogniser returns is shown and translated too ("ترجمة اللغات الأخرى"
 switches this off).
 
-**Bengali, Malayalam and Punjabi are marked "lower accuracy expected".** They are not on OpenAI's published
+**Bengali, Malayalam, Punjabi, Amharic, Somali, Pashto, Sinhala and Burmese are marked "lower accuracy expected".** They are not on OpenAI's published
 list of well-supported speech-to-text languages (the list as last published; it could not be re-checked
 from here). The app does not hide them, but it does not advertise them as fully supported.
 

@@ -3,7 +3,9 @@
 
 export const DEFAULT_SETTINGS = {
   mode: 'auto', // 'auto' or a language code
-  enabled: { ur: true, hi: true, bn: true, en: true, ne: true, ml: true, ta: true, pa: true, tl: true, id: true, ar: true },
+  enabled: { ur: true, hi: true, bn: true, en: true, ne: true, ml: true, ta: true, pa: true, tl: true, id: true, ar: true,
+    am: true, so: true, sw: true, ps: true, fa: true, si: true, my: true, zh: true, vi: true, th: true, ko: true, ja: true,
+    es: true, fr: true, it: true, de: true, pt: true, ru: true, tr: true },
   hintEnabled: false, // send the enabled languages to the recogniser as a hint
   translateUnknown: true, // translate languages that are not in the preset list
   style: 'msa', // 'msa' | 'gulf'

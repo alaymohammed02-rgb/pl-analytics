@@ -282,3 +282,10 @@ test('groq: check reads the model list once', async () => {
   const j = await (await check.POST(jsonReq('/api/check', {}))).json();
   assert.deepEqual(j.models, { 'whisper-large-v3': 'ok', 'openai/gpt-oss-120b': 'ok' });
 });
+
+test('every listed language is accepted, and full language names map to codes', async () => {
+  const { LANGUAGES, normalizeLang } = await import('../../public/js/languages.js');
+  const { langList } = await import('../../lib/validate.js');
+  assert.equal(langList(LANGUAGES.map((l) => l.code).join(',')).length, LANGUAGES.length);
+  for (const l of LANGUAGES) assert.equal(normalizeLang(l.en.split(' ')[0]), l.code, l.en);
+});
