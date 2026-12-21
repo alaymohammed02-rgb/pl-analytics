@@ -122,8 +122,11 @@ test(`${HANDS} randomized hands conserve chips and settle like an independent im
       } else a = { type: pick };
       h.act(seat, a);
       counts.actions++;
-      const sum = h.players.reduce((s2, q) => s2 + q.stack + q.total, 0);
-      assert.equal(sum, before, 'chips conserved during the hand');
+      if (!h.complete) {
+        // during the hand: chips behind + chips in the pot (after the hand, totals are history)
+        const sum = h.players.reduce((s2, q) => s2 + q.stack + q.total, 0);
+        assert.equal(sum, before, 'chips conserved during the hand');
+      }
       for (const q of h.players) assert.ok(q.stack >= 0 && q.total >= 0 && Number.isSafeInteger(q.stack));
     }
     const res = h.result;

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكاديمية البوكر</title>
+<meta name="claude:search" content="An Arabic Texas Hold'em school for beginners with lessons, unlimited quizzes and a practice table against computer players with a coach that explains every decision. Play money only, everything runs in the browser. Green felt table look with an optional four-colour deck.">
+
+<link rel="stylesheet" href="learn.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">♠</span><div><h1>أكاديمية البوكر</h1><p>تكساس هولدم من الصفر · رقائق وهمية فقط</p></div></div>
+  <nav>
+    <a href="#lessons">الدروس</a>
+    <a href="#quiz">الاختبارات</a>
+    <a href="#practice">طاولة التدريب</a>
+    <a href="#prefs">الإعدادات</a>
+  </nav>
+</header>
+<main>
+  <section id="v-lessons">
+    <div class="prog"><div class="bar"><span id="progress-bar"></span></div><p id="progress-text"></p></div>
+    <div class="lgrid">
+      <aside id="lesson-list" aria-label="قائمة الدروس"></aside>
+      <article id="lesson"></article>
+    </div>
+  </section>
+  <section id="v-quiz" hidden>
+    <h2>الاختبارات</h2>
+    <p class="lead">أسئلة لا تنتهي، كل سؤال يُولَّد عشوائياً ويُصحَّح بنفس محرك اللعب.</p>
+    <div id="quiz-tabs" class="tabs"></div>
+    <div id="quiz-box" class="card"></div>
+  </section>
+  <section id="v-practice" hidden>
+    <div class="phead"><h2>طاولة التدريب</h2><div id="pstats" class="pstats"></div></div>
+    <div id="table"></div>
+    <div class="pgrid">
+      <div><div id="actions"></div><div id="coach" class="coach" hidden></div></div>
+      <details class="log"><summary>سجل اليد</summary><ol id="hand-log"></ol></details>
+    </div>
+    <p class="small">اللاعبون الآليون لا يرون أوراقك ولا أوراق بعضهم، والمدرب كذلك. <button type="button" id="new-game" class="link">طاولة جديدة</button></p>
+  </section>
+  <section id="v-prefs" hidden>
+    <h2>الإعدادات</h2>
+    <div class="card prefs">
+      <label class="sw"><input type="checkbox" id="p-four"> أوراق بأربعة ألوان</label>
+      <p class="small">♠ أسود، ♥ أحمر، ♦ أزرق، ♣ أخضر: تعرف النوع بنظرة. بدونها: أحمر وأسود فقط.</p>
+      <div id="p-sample"></div>
+      <label class="sw"><input type="checkbox" id="p-coach"> المدرب يقترح عليّ في طاولة التدريب</label>
+      <label for="p-bots">عدد اللاعبين الآليين</label>
+      <select id="p-bots"><option value="1">1 (وجهاً لوجه)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+      <p id="bots-note" class="small"></p>
+      <label for="p-level">مستواهم</label>
+      <select id="p-level"><option value="easy">سهل: يجارون كثيراً ونادراً يرفعون</option><option value="medium">متوسط: يحسبون فرصتهم مقابل السعر</option><option value="hard">صعب: يستغلون الموقع والسحب ويخادعون أحياناً</option></select>
+      <label for="p-speed">سرعة اللعب</label>
+      <select id="p-speed"><option value="slow">بطيئة</option><option value="normal">عادية</option><option value="fast">سريعة</option></select>
+      <p><button type="button" id="reset-progress">مسح تقدّم الدروس والاختبارات</button> <span id="reset-note" class="small"></span></p>
+    </div>
+    <p class="small">كل شيء يعمل في متصفحك ويُحفظ فيه فقط. لا فلوس ولا رهانات حقيقية.</p>
+  </section>
+</main>
+<script src="academy.js"></script>
+</body>
+</html>

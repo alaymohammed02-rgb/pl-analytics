@@ -23,6 +23,8 @@ const MIME = {
 };
 const CSP_APP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
   + "frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'";
+// The academy page sets seat positions with inline style attributes.
+const CSP_LEARN = CSP_APP.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
 // The browser-bot frame: sandboxed (opaque origin) even if opened directly, no network.
 const CSP_BOTFRAME = "default-src 'none'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; "
   + "frame-ancestors 'self'; base-uri 'none'; form-action 'none'; sandbox allow-scripts";
@@ -102,14 +104,15 @@ function createServer(opts = {}) {
   }
 
   function serveStatic(req, res, urlPath) {
-    let p = urlPath === '/' ? '/index.html' : urlPath;
+    let p = urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath;
+    if (p === '/learn') p = '/learn/index.html';
     if (p.includes('\0')) return json(res, 400, { error: 'bad path' });
     const file = path.normalize(path.join(PUBLIC, decodeURIComponent(p)));
     if (!file.startsWith(PUBLIC + path.sep)) return json(res, 403, { error: 'forbidden' });
     fs.stat(file, (err, st) => {
       if (err || !st.isFile()) return json(res, 404, { error: 'not found' });
       const ext = path.extname(file);
-      secHeaders(res, p === '/bot-frame.html' ? CSP_BOTFRAME : CSP_APP);
+      secHeaders(res, p === '/bot-frame.html' ? CSP_BOTFRAME : p.startsWith('/learn/') ? CSP_LEARN : CSP_APP);
       res.writeHead(200, {
         'Content-Type': MIME[ext] || 'application/octet-stream',
         'Cache-Control': p === '/sw.js' || ext === '.html' ? 'no-cache' : 'public, max-age=300',
