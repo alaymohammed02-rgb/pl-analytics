@@ -1,0 +1,48 @@
+name: Worker Translator tests
+on:
+  pull_request:
+    paths: ['worker-translator/**', '.github/workflows/worker-translator.yml']
+  push:
+    paths: ['worker-translator/**', '.github/workflows/worker-translator.yml']
+  workflow_dispatch:
+concurrency:
+  group: wt-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PLAYWRIGHT_VERSION: "1.56.1"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: worker-translator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests (no network, no key)
+        run: npm test
+      - name: Cache Chromium
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Install Playwright and Chromium
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p pw && cd pw && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@${PLAYWRIGHT_VERSION}
+          if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Browser tests (fake microphone, OpenAI test double)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worker-translator-e2e
+          path: worker-translator/tests/e2e/out/*.png

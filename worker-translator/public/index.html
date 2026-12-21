@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-size="l">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090d">
+<meta name="robots" content="noindex">
+<meta name="description" content="ترجمة فورية إلى العربية للكلام المسموع حولك">
+<title>مترجم العمّال</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/plex-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M5 11a7 7 0 0 0 14 0 M12 18v3 M8.5 21h7"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3l18 18 M9 9v3a3 3 0 0 0 5.1 2.1 M15 10V6a3 3 0 0 0-5.7-1.3 M5 11a7 7 0 0 0 11.5 5.4 M19 11a7 7 0 0 1-.6 2.8 M12 18v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z M16 9a4 4 0 0 1 0 6 M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M5 11a7 7 0 0 0 14 0 M12 18v3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 4v4.5h4.5 M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M3.5 9h17 M3.5 15h17 M12 3c-2.5 2.5-3.5 5.5-3.5 9s1 6.5 3.5 9 M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark"><svg><use href="#i-mic"/></svg></span>
+    <span>مترجم العمّال</span>
+  </div>
+  <span id="status" class="pill" data-s="idle" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">متوقف</span></span>
+</header>
+
+<main>
+  <!-- LIVE -->
+  <section id="tab-live" class="tab" data-tab="live">
+    <div id="banner" class="banner" hidden role="alert"><span id="bannerText"></span><button id="bannerBtn" class="btn btn-sm" hidden></button></div>
+
+    <div id="idleStage" class="stage">
+      <button id="btnStart" class="orb" type="button">
+        <svg><use href="#i-mic"/></svg>
+        <span>ابدأ الاستماع</span>
+      </button>
+      <p class="stage-hint">ضع الهاتف قريبًا من المتحدثين. يُترجم كل كلام مسموع إلى العربية. يجب أن يعرف الحاضرون أن كلامهم يُترجَم.</p>
+    </div>
+
+    <div id="activeBar" class="active" hidden>
+      <div id="meter" class="meter" data-s="off"><svg><use href="#i-mic"/></svg></div>
+      <div class="active-info">
+        <div id="activeTitle" class="active-title">يستمع</div>
+        <div class="active-sub"><span id="timer" dir="ltr">00:00</span><span id="activeLang"></span><span id="queueInfo"></span></div>
+      </div>
+      <div class="controls">
+        <button id="btnPause" class="btn" type="button"><svg><use href="#i-pause"/></svg><span>إيقاف مؤقت</span></button>
+        <button id="btnStop" class="btn btn-stop" type="button"><svg><use href="#i-stop"/></svg><span>إيقاف الاستماع</span></button>
+      </div>
+    </div>
+
+    <div id="feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
+    <div id="hearing" class="hearing" hidden><span class="bars"><i></i><i></i><i></i><i></i></span><span>يسمع كلامًا…</span></div>
+    <p id="empty" class="empty" hidden>لا ترجمات بعد. ستظهر هنا عندما يُسمع كلام.</p>
+    <button id="jump" class="jump" type="button" hidden>ترجمات جديدة ↓</button>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="tab-history" class="tab" data-tab="history" hidden>
+    <div id="histList">
+      <h2>السجل</h2>
+      <p class="muted small">يُحفظ النص فقط، على هذا الهاتف وحده. لا يُرسل السجل إلى أي خادم.</p>
+      <input id="histSearch" class="search" type="search" placeholder="ابحث في النص الأصلي أو الترجمة" aria-label="بحث في السجل">
+      <div id="histItems"></div>
+      <p id="histEmpty" class="empty" hidden>لا توجد جلسات محفوظة.</p>
+      <div class="toolbar"><span></span><button id="histClear" class="btn btn-sm btn-danger" type="button"><svg><use href="#i-trash"/></svg>حذف كل السجل</button></div>
+    </div>
+    <div id="histDetail" hidden>
+      <div class="toolbar">
+        <button id="histBack" class="btn btn-sm btn-ghost" type="button"><svg><use href="#i-back"/></svg>رجوع</button>
+        <button id="histDelete" class="btn btn-sm btn-danger" type="button"><svg><use href="#i-trash"/></svg>حذف الجلسة</button>
+      </div>
+      <h2 id="histTitle"></h2>
+      <p id="histMeta" class="muted small"></p>
+      <div id="histFeed" class="feed"></div>
+    </div>
+  </section>
+
+  <!-- LANGUAGES -->
+  <section id="tab-langs" class="tab" data-tab="langs" hidden>
+    <h2>اللغات</h2>
+    <h3>لغة الكلام المسموع</h3>
+    <div class="group" id="modeList"></div>
+    <p class="muted small">«تلقائي» يكتشف لغة كل مقطع. إن أخطأ الاكتشاف، اختر لغة المتحدث يدويًا.</p>
+
+    <h3>اللغات المفعّلة</h3>
+    <div class="group" id="enabledList"></div>
+    <div class="group mt10">
+      <label class="row"><span class="row-main"><span class="row-title">ترجمة اللغات الأخرى</span><span class="row-sub">لغات غير موجودة في القائمة أعلاه</span></span><span class="switch"><input type="checkbox" data-set="translateUnknown"><span></span></span></label>
+      <label class="row"><span class="row-main"><span class="row-title">تلميح للمُتعرِّف باللغات المفعّلة</span><span class="row-sub">قد يحسّن الاكتشاف إذا كانت اللغات المتوقعة معروفة، وقد يضر إن تكلم أحد بلغة أخرى</span></span><span class="switch"><input type="checkbox" data-set="hintEnabled"><span></span></span></label>
+    </div>
+    <p class="muted small">«دقة أقل متوقعة»: لغات تتعرف عليها نماذج OpenAI لكنها ليست في قائمتها المنشورة للغات المدعومة جيدًا.</p>
+
+    <h3>لغة الترجمة</h3>
+    <div class="group">
+      <div class="row"><span class="row-main"><span class="row-title">العربية</span><span class="row-sub">الترجمة دائمًا إلى العربية</span></span><select aria-label="لغة الترجمة" disabled><option>العربية</option></select></div>
+      <div class="row"><span class="row-main"><span class="row-title">أسلوب الترجمة</span></span>
+        <span class="seg" data-seg="style"><button type="button" data-v="msa">فصحى مبسطة</button><button type="button" data-v="gulf">خليجية</button></span></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="tab" data-tab="settings" hidden>
+    <h2>الإعدادات</h2>
+
+    <h3>القراءة الصوتية</h3>
+    <div class="group">
+      <label class="row"><span class="row-main"><span class="row-title">قراءة الترجمة تلقائيًا</span><span class="row-sub">بصوت الهاتف، ترجمة واحدة في كل مرة ودون تكرار</span></span><span class="switch"><input type="checkbox" data-set="autoSpeak"><span></span></span></label>
+      <div class="row"><span class="row-main"><span class="row-title">الصوت العربي</span><span id="voiceNote" class="row-sub"></span></span><select id="voiceSel" aria-label="الصوت العربي"></select></div>
+      <div class="row block"><div class="row-title">السرعة: <span id="rateVal" dir="ltr"></span></div><input id="rate" type="range" min="0.6" max="1.6" step="0.1" aria-label="سرعة القراءة"></div>
+      <div class="row"><span class="row-main"><span class="row-title">أثناء القراءة</span><span class="row-sub">الميكروفون قد يسمع صوت الهاتف نفسه</span></span>
+        <span class="seg" data-seg="whileSpeaking"><button type="button" data-v="listen">يستمر الاستماع</button><button type="button" data-v="pause">إيقاف الاستماع</button></span></div>
+      <div class="row"><span class="row-main"><span class="row-title">تجربة الصوت</span></span><button id="testVoice" class="btn btn-sm" type="button"><svg><use href="#i-speaker"/></svg>تجربة</button></div>
+    </div>
+
+    <h3>العرض</h3>
+    <div class="group">
+      <div class="row"><span class="row-main"><span class="row-title">حجم النص</span></span>
+        <span class="seg" data-seg="textSize"><button type="button" data-v="m">متوسط</button><button type="button" data-v="l">كبير</button><button type="button" data-v="xl">أكبر</button><button type="button" data-v="xxl">ضخم</button></span></div>
+      <label class="row"><span class="row-main"><span class="row-title">إظهار النص الأصلي</span></span><span class="switch"><input type="checkbox" data-set="showOriginal"><span></span></span></label>
+      <label class="row"><span class="row-main"><span class="row-title">تمييز المتحدثين (تجريبي)</span><span class="row-sub">«متحدث 1، 2…» مؤقتة وليست هوية أحد، وقد تخطئ. تستخدم نموذجًا آخر بلا اكتشاف تلقائي للّغة ولا نسبة ثقة.</span></span><span class="switch"><input type="checkbox" data-set="diarize"><span></span></span></label>
+      <div class="row"><span class="row-main"><span class="row-title">حساسية الميكروفون</span><span class="row-sub">«منخفضة» في مكان مزعج</span></span>
+        <span class="seg" data-seg="sensitivity"><button type="button" data-v="low">منخفضة</button><button type="button" data-v="normal">عادية</button><button type="button" data-v="high">عالية</button></span></div>
+    </div>
+
+    <h3>الخصوصية</h3>
+    <div class="group">
+      <label class="row"><span class="row-main"><span class="row-title">حفظ النص في السجل</span><span class="row-sub">على هذا الهاتف فقط</span></span><span class="switch"><input type="checkbox" data-set="saveHistory"><span></span></span></label>
+      <label class="row"><span class="row-main"><span class="row-title">حفظ الصوت أيضًا</span><span class="row-sub">مغلق افتراضيًا. لا تفعّله إلا بموافقة كل من يُسجَّل صوته.</span></span><span class="switch"><input type="checkbox" id="keepAudio"><span></span></span></label>
+      <label class="row"><span class="row-main"><span class="row-title">تذكير الموافقة في كل جلسة</span></span><span class="switch"><input type="checkbox" data-set="consentEachSession"><span></span></span></label>
+      <div class="row"><span class="row-main"><span class="row-title">الصوت المُرسَل</span><span class="row-sub">يُرسل كلام كل مقطع إلى الخادم ثم إلى OpenAI للتعرّف والترجمة، ولا يحفظه الخادم. الصمت لا يُرسل.</span></span></div>
+    </div>
+
+    <h3>الحالة</h3>
+    <div class="group"><div class="row block">
+      <dl class="kv">
+        <dt>الميكروفون</dt><dd id="stMic">—</dd>
+        <dt>الخادم</dt><dd id="stServer">—</dd>
+        <dt>OpenAI</dt><dd id="stApi">لم يُفحص</dd>
+        <dt>الإنترنت</dt><dd id="stNet">—</dd>
+        <dt>القراءة الصوتية</dt><dd id="stTts">—</dd>
+      </dl>
+      <div class="toolbar"><button id="btnCheck" class="btn btn-sm" type="button">فحص الاتصال</button><button id="btnCode" class="btn btn-sm btn-ghost" type="button">رمز الدخول</button></div>
+    </div></div>
+
+    <h3>الاستهلاك في هذه الجلسة</h3>
+    <div class="group"><div class="row block">
+      <dl class="kv">
+        <dt>صوت مُرسل للتعرّف</dt><dd id="useAudio" dir="auto">0</dd>
+        <dt>مقاطع</dt><dd id="usePass">0</dd>
+        <dt>رموز الترجمة</dt><dd id="useTok">0</dd>
+      </dl>
+      <p class="muted small">الأرقام من ردود OpenAI نفسها. السعر يُحسب على دقائق الصوت ورموز الترجمة؛ راجع صفحة أسعار OpenAI. القراءة الصوتية بصوت الهاتف مجانية.</p>
+    </div></div>
+    <p class="muted small" id="modelsLine"></p>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-go="live" aria-selected="true"><svg><use href="#i-live"/></svg>مباشر<span id="recDot" class="rec-dot" hidden></span></button>
+  <button type="button" role="tab" data-go="history" aria-selected="false"><svg><use href="#i-history"/></svg>السجل</button>
+  <button type="button" role="tab" data-go="langs" aria-selected="false"><svg><use href="#i-lang"/></svg>اللغات</button>
+  <button type="button" role="tab" data-go="settings" aria-selected="false"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+</nav>
+
+<dialog id="dlgConsent">
+  <h2>قبل البدء</h2>
+  <ul>
+    <li>سيستمع الهاتف إلى <b>كل</b> كلام قريب ويترجمه، لا الكلام الموجّه إليك فقط.</li>
+    <li>أخبر الحاضرين أن كلامهم يُترجَم. لا تستخدمه سرًّا أو لتسجيل أحد دون علمه.</li>
+    <li>يظهر شريط «يستمع» طوال عمل الميكروفون، وزر «إيقاف الاستماع» يوقفه فورًا.</li>
+    <li>يُرسل الكلام (لا الصمت) إلى OpenAI للتعرّف والترجمة. لا يُحفظ الصوت إلا إن فعّلت ذلك.</li>
+  </ul>
+  <label class="check"><input id="consentChk" type="checkbox">أخبرت الحاضرين أن كلامهم سيُترجَم.</label>
+  <div class="dlg-actions"><button id="consentCancel" class="btn btn-sm btn-ghost" type="button">إلغاء</button><button id="consentOk" class="btn btn-sm btn-primary" type="button" disabled>ابدأ</button></div>
+</dialog>
+
+<dialog id="dlgCode">
+  <h2>رمز الدخول</h2>
+  <p>هذا الرمز يحمي حسابك في OpenAI من استخدام الغرباء. اكتب الرمز الذي وضعته في إعدادات الخادم (APP_ACCESS_CODE).</p>
+  <input id="codeInput" class="full" type="password" autocomplete="current-password" aria-label="رمز الدخول">
+  <p id="codeMsg" class="small"></p>
+  <div class="dlg-actions"><button id="codeCancel" class="btn btn-sm btn-ghost" type="button">إغلاق</button><button id="codeSave" class="btn btn-sm btn-primary" type="button">حفظ وفحص</button></div>
+</dialog>
+
+<dialog id="dlgConfirm">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmText"></p>
+  <div class="dlg-actions"><button id="confirmNo" class="btn btn-sm btn-ghost" type="button">إلغاء</button><button id="confirmYes" class="btn btn-sm btn-danger" type="button">تأكيد</button></div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
