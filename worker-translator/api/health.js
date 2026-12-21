@@ -8,6 +8,8 @@ export const GET = handler(async (request) => {
   return json({
     ok: true,
     configured: !!c.apiKey,
+    provider: c.provider,
+    diarize: !!c.diarizeModel,
     accessCodeRequired: !!c.accessCode || !isLocalRequest(request),
     accessCodeSet: !!c.accessCode,
     models: { transcribe: c.transcribeModel, diarize: c.diarizeModel, translate: c.translateModel },

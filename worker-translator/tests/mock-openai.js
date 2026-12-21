@@ -63,6 +63,7 @@ export function createMockOpenAI() {
     }
     if (rec.auth !== 'Bearer test-key') return send(401, { error: { message: 'Incorrect API key provided', code: 'invalid_api_key' } });
 
+    if (path === '/models') return send(200, { data: (state.models || []).map((id) => ({ id })) });
     if (path.startsWith('/models/')) return send(200, { id: decodeURIComponent(path.slice(8)), object: 'model' });
 
     if (path === '/audio/transcriptions') {

@@ -79,7 +79,24 @@ Detection can be wrong between close languages, Hindi/Urdu above all, because sp
 shared. The card says whether the language came from the recogniser, from the text, or from your manual
 choice. If detection is wrong, pick the speaker's language in **اللغات**.
 
-## Costs (paid OpenAI usage; the app is not free to run)
+## Groq (free plan)
+
+Set `GROQ_API_KEY` instead of (or as well as) `OPENAI_API_KEY` and the app uses
+Groq: `whisper-large-v3` for recognition and `openai/gpt-oss-120b` for the
+translation (`openai/gpt-oss-20b` when the first is out of free requests).
+`AI_PROVIDER=openai` keeps OpenAI when both keys are set.
+
+- The free plan has per-minute and per-day limits. **They are small and change**:
+  third-party pages in December 2026 report 10 requests a minute and 100 a day
+  per model (not verified: Groq's pages could not be opened from the build
+  machine). Check your own limits in the Groq console.
+- To spend fewer requests the app cuts longer passages on Groq (pause of 1.4 s,
+  at most 24 s), so translations arrive a little later.
+- A short "slow down" is waited out; a daily limit stops listening and says so.
+- No speaker separation.
+- Not tried against the real Groq service: tested with the local test double.
+
+## Costs (paid OpenAI usage; OpenAI is not free to run)
 
 | Part | Billed by | Price seen (Dec 2026) |
 |---|---|---|

@@ -237,7 +237,7 @@ function cardFor(it, { live = true } = {}) {
     c.append(w, el('div', 'shimmer ar-s'));
   } else if (it.state === 'waiting') {
     const w = el('div', 'work');
-    w.append(el('span', 'spinner'), el('span', '', (it.error && it.error.message) || 'بانتظار…'));
+    w.append(el('span', 'hold'), el('span', '', (it.error && it.error.message) || 'ينتظر، لم يُترجم بعد.'));
     c.appendChild(w);
   } else if (it.state === 'done') {
     const a = el('p', 'ar', it.arabic);
@@ -390,7 +390,7 @@ async function ensureServerReady() {
   }
   renderHealth();
   if (!S.health.configured) {
-    showBanner('الخادم غير مُعدّ بعد: يجب إضافة مفتاح OpenAI (OPENAI_API_KEY) في إعدادات الخادم. لا يمكن الترجمة بدونه.', 'err');
+    showBanner('الخادم غير مُعدّ بعد: يجب إضافة مفتاح Groq (GROQ_API_KEY) أو OpenAI (OPENAI_API_KEY) في إعدادات الخادم. لا يمكن الترجمة بدونه.', 'err');
     return false;
   }
   if (S.health.accessCodeRequired && !api.getAccessCode()) {
@@ -749,9 +749,21 @@ function renderHealth() {
   const h = S.health;
   const st = $('stServer');
   if (!h) { st.textContent = 'غير متاح'; st.className = 'status-bad'; return; }
-  st.textContent = h.configured ? (h.accessCodeRequired ? 'مُعدّ · رمز الدخول مطلوب' : 'مُعدّ') : 'غير مُعدّ: مفتاح OpenAI مفقود';
+  st.textContent = h.configured ? (h.accessCodeRequired ? 'مُعدّ · رمز الدخول مطلوب' : 'مُعدّ') : 'غير مُعدّ: مفتاح الخدمة مفقود';
   st.className = h.configured ? 'status-ok' : 'status-bad';
-  $('modelsLine').textContent = `النماذج: ${h.models.transcribe} (التعرّف) · ${h.models.translate} (الترجمة) · ${h.models.diarize} (تمييز المتحدثين)`;
+  $('modelsLine').textContent = `النماذج: ${h.models.transcribe} (التعرّف) · ${h.models.translate} (الترجمة)${h.models.diarize ? ` · ${h.models.diarize} (تمييز المتحدثين)` : ''}`;
+  const groq = h.provider === 'groq';
+  document.querySelectorAll('.ai-name').forEach((n) => { n.textContent = groq ? 'Groq' : 'OpenAI'; });
+  $('costNote').textContent = groq
+    ? 'الأرقام من ردود Groq. في الخطة المجانية لا يوجد سعر، لكن لها حدود بالدقيقة وباليوم. القراءة الصوتية بصوت الهاتف مجانية.'
+    : 'الأرقام من ردود OpenAI نفسها. السعر يُحسب على دقائق الصوت ورموز الترجمة؛ راجع صفحة أسعار OpenAI. القراءة الصوتية بصوت الهاتف مجانية.';
+  const sep = document.querySelector('[data-set="diarize"]');
+  sep.disabled = h.diarize === false;
+  if (sep.disabled) sep.checked = false;
+  $('diarizeSub').textContent = h.diarize === false
+    ? 'غير متاح مع Groq.'
+    : '«متحدث 1، 2…» مؤقتة وليست هوية أحد، وقد تخطئ. تستخدم نموذجًا آخر بلا اكتشاف تلقائي للّغة ولا نسبة ثقة.';
+  segmenter.setPacing(groq); // longer passages: fewer requests against the free limits
 }
 
 async function runCheck() {
@@ -806,7 +818,7 @@ async function init() {
   try {
     S.health = await api.health();
     renderHealth();
-    if (!S.health.configured) showBanner('الخادم غير مُعدّ بعد: أضف مفتاح OpenAI (OPENAI_API_KEY) في إعدادات الخادم. التفاصيل في ملف README.', 'warn');
+    if (!S.health.configured) showBanner('الخادم غير مُعدّ بعد: أضف مفتاح Groq (GROQ_API_KEY) أو OpenAI (OPENAI_API_KEY) في إعدادات الخادم. التفاصيل في ملف README.', 'warn');
   } catch (err) {
     renderHealth();
     showBanner('تعذّر الوصول إلى الخادم: ' + err.message, 'warn');

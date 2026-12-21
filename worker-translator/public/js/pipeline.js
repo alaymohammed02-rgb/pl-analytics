@@ -14,6 +14,7 @@ import { CODES, langInfo } from './languages.js';
 
 const MAX_PARALLEL = 2;
 const MAX_ATTEMPTS = 5;
+const MAX_SLOWDOWNS = 30; // "wait N seconds" answers one passage will sit out
 const MAX_WAITING_SECONDS = 300; // audio kept while offline
 const SPEECH_WAIT_MS = 20000; // reading aloud waits this long for an earlier passage
 export const LOW_CONFIDENCE = 0.55; // below this the recogniser's own score marks a passage "uncertain"
@@ -59,6 +60,10 @@ export class Pipeline {
     this.passages.push(p);
     this._setItem({ id, passage: id, seq, sub: 0, t: p.t, dur: p.dur, state: 'transcribing' });
     if (this.onAudio && this.getSettings().keepAudio) this.onAudio(id, p.wav);
+    if (this.halted) {
+      p.state = 'halted';
+      this._setItem({ ...this.items.get(id), state: 'waiting' });
+    }
     this._capWaiting();
     this._pump();
     return id;
@@ -153,15 +158,24 @@ export class Pipeline {
   async _withRetry(p, fn) {
     for (;;) {
       if (p.gen !== this.gen) throw { halt: true };
-      if (this.halted) { p.state = 'halted'; throw { halt: true }; }
+      if (this.halted) {
+        p.state = 'halted';
+        for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: 'waiting', error: null });
+        throw { halt: true };
+      }
       try {
         return await fn();
       } catch (err) {
         const code = err && err.code;
-        if (code === 'access_code_required' || code === 'access_code_not_set' || code === 'not_configured' || code === 'auth_failed' || code === 'quota_exceeded' || code === 'daily_limit') {
+        if (code === 'access_code_required' || code === 'access_code_not_set' || code === 'not_configured' || code === 'auth_failed' || code === 'quota_exceeded' || code === 'free_limit' || code === 'daily_limit') {
           this.halted = code;
           p.state = 'halted';
           for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: 'waiting', error: { code, message: err.message } });
+          for (const q of this.passages) {
+            if (q.state !== 'queued') continue;
+            q.state = 'halted';
+            for (const id of q.itemIds) this._setItem({ ...this.items.get(id), state: 'waiting', error: null });
+          }
           this.onStatus({ pending: this.pendingCount(), waiting: 0, halted: code, error: err });
           throw { halt: true };
         }
@@ -171,6 +185,17 @@ export class Pipeline {
           this._status();
           await new Promise((r) => window.addEventListener('online', r, { once: true }));
           p.state = 'working';
+          for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: p.transcript ? 'translating' : 'transcribing', error: null });
+          continue;
+        }
+        // Asked to slow down (a free plan allows only so many per minute): wait as long as told.
+        if (code === 'rate_limited' && err.retryAfter > 0) {
+          p.slowed = (p.slowed || 0) + 1;
+          if (p.slowed > MAX_SLOWDOWNS) throw err;
+          const wait = Math.ceil(err.retryAfter);
+          for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: 'waiting', error: { code, message: `الخطة المجانية تطلب التمهّل: يُعاد بعد ${wait} ثانية.` } });
+          await sleep(err.retryAfter * 1000 + 300);
+          if (p.gen !== this.gen) throw { halt: true };
           for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: p.transcript ? 'translating' : 'transcribing', error: null });
           continue;
         }

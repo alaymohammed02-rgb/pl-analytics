@@ -157,3 +157,23 @@ test('offline buffer is capped at 5 minutes of audio; older passages are dropped
   const queued = p.passages.filter((x) => x.state === 'queued').reduce((t, x) => t + x.dur, 0);
   assert.ok(queued <= 300);
 });
+
+test('asked to wait by a free plan: waits, then translates; a daily limit stops with no card left spinning', async () => {
+  const slow = Object.assign(new Error('slow down'), { code: 'rate_limited', retryable: true, retryAfter: 0.05 });
+  const api = fakeApi({ texts: [{ text: 'one', lang: 'en' }, { text: 'one', lang: 'en' }], fail: { 0: { count: 1, err: slow } } });
+  api.transcribe = (() => { let n = 0; return async () => { if (n++ === 0) throw slow; return { text: 'one', languages: ['en'], usage: {} }; }; })();
+  const s = settings();
+  const p = new Pipeline({ api, getSettings: () => s, reader: fakeReader() });
+  p.reset('w');
+  p.addPassage(passage());
+  await until(() => [...p.items.values()].every((i) => i.state === 'done'));
+
+  const stop = Object.assign(new Error('daily limit'), { code: 'free_limit' });
+  p.api = { transcribe: async () => { await sleep(10); throw stop; }, translate: api.translate };
+  p.reset('d');
+  p.addPassage(passage()); p.addPassage(passage()); p.addPassage(passage());
+  await until(() => p.halted === 'free_limit');
+  p.addPassage(passage());
+  await sleep(40);
+  assert.deepEqual([...p.items.values()].map((i) => i.state), ['waiting', 'waiting', 'waiting', 'waiting']);
+});

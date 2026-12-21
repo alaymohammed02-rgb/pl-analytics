@@ -195,6 +195,7 @@ h3 { font-size: 15px; margin: 22px 0 8px; color: var(--tx2); font-weight: 600; }
 .card.compact { padding: 10px 14px; opacity: 0.72; }
 .card.compact .orig { margin-top: 6px; font-size: 14px; }
 .work { margin-top: 10px; display: flex; align-items: center; gap: 10px; color: var(--tx2); font-size: 14px; }
+.hold { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e8b04b; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ln2); border-top-color: var(--live); animation: spin 0.8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .shimmer { height: 14px; border-radius: 7px; margin-top: 10px; width: 70%;

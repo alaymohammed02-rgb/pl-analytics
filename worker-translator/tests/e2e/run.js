@@ -70,6 +70,8 @@ function resetMock() {
   for (const l of LINES) s.translations[l.text] = { translation_ar: l.ar, language: l.lang };
   process.env.OPENAI_API_KEY = 'test-key';
   delete process.env.APP_ACCESS_CODE;
+  delete process.env.GROQ_API_KEY;
+  delete process.env.GROQ_BASE_URL;
   _resetLimits();
 }
 const queueLines = (lines) => {
@@ -458,6 +460,32 @@ async function main() {
     await page.check('#modeList input[value="bn"]');
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('wt_settings_v1')).mode);
     check(s === 'bn', 'manual language saved');
+    await browser.close();
+  });
+
+  await scenario('Groq free plan: translates, says Groq, stops cleanly at the daily limit', async (check) => {
+    process.env.GROQ_API_KEY = 'test-key';
+    process.env.GROQ_BASE_URL = process.env.OPENAI_BASE_URL;
+    mock.state.transcripts.push({ text: LINES[0].text, language: 'Urdu', segments: [{ text: LINES[0].text, avg_logprob: -0.1, no_speech_prob: 0.01, compression_ratio: 1.1 }] });
+    const limit = { status: 429, body: { error: { code: 'rate_limit_exceeded', message: 'Rate limit reached on requests per day (RPD). Please try again in 14m24s. See /settings/billing' } } };
+    for (let i = 0; i < 6; i++) mock.state.transcripts.push({ __error: limit });
+    const { browser, page, errors } = await launch(FILES.five);
+    await open(page, { autoSpeak: false });
+    await start(page);
+    await page.waitForSelector('#banner:not([hidden])', { timeout: 30000 });
+    const banner = await page.textContent('#bannerText');
+    check(banner.includes('الخطة المجانية في Groq') && !banner.includes('نفد رصيد'), 'daily limit explained, not "no balance": ' + banner);
+    await page.waitForTimeout(1500);
+    const its = await items(page);
+    check(its[0].state === 'done' && its[0].arabic === LINES[0].ar && its[0].lang === 'ur', 'first passage translated through Groq request shapes');
+    check(its.length > 1 && its.slice(1).every((i) => i.state === 'waiting'), 'the rest wait: ' + its.map((i) => i.state).join(','));
+    check((await page.$$('#feed .spinner')).length === 0, 'no card keeps spinning');
+    await page.screenshot({ path: OUT + 'groq-limit.png' });
+    await page.click('#btnStop');
+    await page.click('[data-go="settings"]');
+    check((await page.textContent('dt.ai-name')) === 'Groq', 'settings name Groq');
+    check(await page.isDisabled('[data-set="diarize"]'), 'speaker separation unavailable');
+    check(noErrors(errors).length === 0, 'no page errors: ' + noErrors(errors).join(' / '));
     await browser.close();
   });
 

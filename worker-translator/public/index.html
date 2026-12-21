@@ -103,7 +103,7 @@
       <label class="row"><span class="row-main"><span class="row-title">ترجمة اللغات الأخرى</span><span class="row-sub">لغات غير موجودة في القائمة أعلاه</span></span><span class="switch"><input type="checkbox" data-set="translateUnknown"><span></span></span></label>
       <label class="row"><span class="row-main"><span class="row-title">تلميح للمُتعرِّف باللغات المفعّلة</span><span class="row-sub">قد يحسّن الاكتشاف إذا كانت اللغات المتوقعة معروفة، وقد يضر إن تكلم أحد بلغة أخرى</span></span><span class="switch"><input type="checkbox" data-set="hintEnabled"><span></span></span></label>
     </div>
-    <p class="muted small">«دقة أقل متوقعة»: لغات تتعرف عليها نماذج OpenAI لكنها ليست في قائمتها المنشورة للغات المدعومة جيدًا.</p>
+    <p class="muted small">«دقة أقل متوقعة»: لغات تتعرف عليها نماذج التعرّف لكنها ليست في قائمة OpenAI المنشورة للغات المدعومة جيدًا.</p>
 
     <h3>لغة الترجمة</h3>
     <div class="group">
@@ -132,7 +132,7 @@
       <div class="row"><span class="row-main"><span class="row-title">حجم النص</span></span>
         <span class="seg" data-seg="textSize"><button type="button" data-v="m">متوسط</button><button type="button" data-v="l">كبير</button><button type="button" data-v="xl">أكبر</button><button type="button" data-v="xxl">ضخم</button></span></div>
       <label class="row"><span class="row-main"><span class="row-title">إظهار النص الأصلي</span></span><span class="switch"><input type="checkbox" data-set="showOriginal"><span></span></span></label>
-      <label class="row"><span class="row-main"><span class="row-title">تمييز المتحدثين (تجريبي)</span><span class="row-sub">«متحدث 1، 2…» مؤقتة وليست هوية أحد، وقد تخطئ. تستخدم نموذجًا آخر بلا اكتشاف تلقائي للّغة ولا نسبة ثقة.</span></span><span class="switch"><input type="checkbox" data-set="diarize"><span></span></span></label>
+      <label class="row"><span class="row-main"><span class="row-title">تمييز المتحدثين (تجريبي)</span><span id="diarizeSub" class="row-sub">«متحدث 1، 2…» مؤقتة وليست هوية أحد، وقد تخطئ.</span></span><span class="switch"><input type="checkbox" data-set="diarize"><span></span></span></label>
       <div class="row"><span class="row-main"><span class="row-title">حساسية الميكروفون</span><span class="row-sub">«منخفضة» في مكان مزعج</span></span>
         <span class="seg" data-seg="sensitivity"><button type="button" data-v="low">منخفضة</button><button type="button" data-v="normal">عادية</button><button type="button" data-v="high">عالية</button></span></div>
     </div>
@@ -142,7 +142,7 @@
       <label class="row"><span class="row-main"><span class="row-title">حفظ النص في السجل</span><span class="row-sub">على هذا الهاتف فقط</span></span><span class="switch"><input type="checkbox" data-set="saveHistory"><span></span></span></label>
       <label class="row"><span class="row-main"><span class="row-title">حفظ الصوت أيضًا</span><span class="row-sub">مغلق افتراضيًا. لا تفعّله إلا بموافقة كل من يُسجَّل صوته.</span></span><span class="switch"><input type="checkbox" id="keepAudio"><span></span></span></label>
       <label class="row"><span class="row-main"><span class="row-title">تذكير الموافقة في كل جلسة</span></span><span class="switch"><input type="checkbox" data-set="consentEachSession"><span></span></span></label>
-      <div class="row"><span class="row-main"><span class="row-title">الصوت المُرسَل</span><span class="row-sub">يُرسل كلام كل مقطع إلى الخادم ثم إلى OpenAI للتعرّف والترجمة، ولا يحفظه الخادم. الصمت لا يُرسل.</span></span></div>
+      <div class="row"><span class="row-main"><span class="row-title">الصوت المُرسَل</span><span class="row-sub">يُرسل كلام كل مقطع إلى الخادم ثم إلى <span class="ai-name">OpenAI</span> للتعرّف والترجمة، ولا يحفظه الخادم. الصمت لا يُرسل.</span></span></div>
     </div>
 
     <h3>الحالة</h3>
@@ -150,7 +150,7 @@
       <dl class="kv">
         <dt>الميكروفون</dt><dd id="stMic">—</dd>
         <dt>الخادم</dt><dd id="stServer">—</dd>
-        <dt>OpenAI</dt><dd id="stApi">لم يُفحص</dd>
+        <dt class="ai-name">OpenAI</dt><dd id="stApi">لم يُفحص</dd>
         <dt>الإنترنت</dt><dd id="stNet">—</dd>
         <dt>القراءة الصوتية</dt><dd id="stTts">—</dd>
       </dl>
@@ -164,7 +164,7 @@
         <dt>مقاطع</dt><dd id="usePass">0</dd>
         <dt>رموز الترجمة</dt><dd id="useTok">0</dd>
       </dl>
-      <p class="muted small">الأرقام من ردود OpenAI نفسها. السعر يُحسب على دقائق الصوت ورموز الترجمة؛ راجع صفحة أسعار OpenAI. القراءة الصوتية بصوت الهاتف مجانية.</p>
+      <p id="costNote" class="muted small">الأرقام من ردود OpenAI نفسها. السعر يُحسب على دقائق الصوت ورموز الترجمة؛ راجع صفحة أسعار OpenAI. القراءة الصوتية بصوت الهاتف مجانية.</p>
     </div></div>
     <p class="muted small" id="modelsLine"></p>
   </section>
@@ -183,7 +183,7 @@
     <li>سيستمع الهاتف إلى <b>كل</b> كلام قريب ويترجمه، لا الكلام الموجّه إليك فقط.</li>
     <li>أخبر الحاضرين أن كلامهم يُترجَم. لا تستخدمه سرًّا أو لتسجيل أحد دون علمه.</li>
     <li>يظهر شريط «يستمع» طوال عمل الميكروفون، وزر «إيقاف الاستماع» يوقفه فورًا.</li>
-    <li>يُرسل الكلام (لا الصمت) إلى OpenAI للتعرّف والترجمة. لا يُحفظ الصوت إلا إن فعّلت ذلك.</li>
+    <li>يُرسل الكلام (لا الصمت) إلى <span class="ai-name">OpenAI</span> للتعرّف والترجمة. لا يُحفظ الصوت إلا إن فعّلت ذلك.</li>
   </ul>
   <label class="check"><input id="consentChk" type="checkbox">أخبرت الحاضرين أن كلامهم سيُترجَم.</label>
   <div class="dlg-actions"><button id="consentCancel" class="btn btn-sm btn-ghost" type="button">إلغاء</button><button id="consentOk" class="btn btn-sm btn-primary" type="button" disabled>ابدأ</button></div>
@@ -191,7 +191,7 @@
 
 <dialog id="dlgCode">
   <h2>رمز الدخول</h2>
-  <p>هذا الرمز يحمي حسابك في OpenAI من استخدام الغرباء. اكتب الرمز الذي وضعته في إعدادات الخادم (APP_ACCESS_CODE).</p>
+  <p>هذا الرمز يحمي حسابك في <span class="ai-name">OpenAI</span> من استخدام الغرباء. اكتب الرمز الذي وضعته في إعدادات الخادم (APP_ACCESS_CODE).</p>
   <input id="codeInput" class="full" type="password" autocomplete="current-password" aria-label="رمز الدخول">
   <p id="codeMsg" class="small"></p>
   <div class="dlg-actions"><button id="codeCancel" class="btn btn-sm btn-ghost" type="button">إغلاق</button><button id="codeSave" class="btn btn-sm btn-primary" type="button">حفظ وفحص</button></div>

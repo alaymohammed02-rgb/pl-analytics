@@ -1,4 +1,4 @@
-// Browser side of the API. The OpenAI key is never here: the app only knows
+// Browser side of the API. The AI service's key is never here: the app only knows
 // the server's address and the access code the user typed.
 
 const CODE_KEY = 'wt_access_code';
@@ -7,12 +7,13 @@ export function getAccessCode() { return localStorage.getItem(CODE_KEY) || ''; }
 export function setAccessCode(v) { if (v) localStorage.setItem(CODE_KEY, v); else localStorage.removeItem(CODE_KEY); }
 
 export class ApiError extends Error {
-  constructor(code, message, { retryable = false, detail = '', status = 0 } = {}) {
+  constructor(code, message, { retryable = false, detail = '', status = 0, retryAfter = 0 } = {}) {
     super(message);
     this.code = code;
     this.retryable = retryable;
     this.detail = detail;
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -39,6 +40,7 @@ async function request(path, init = {}, timeoutMs = 60000) {
       retryable: !!e.retryable || res.status >= 500 && !e.code,
       detail: e.detail || '',
       status: res.status,
+      retryAfter: Number(e.retryAfter) || 0,
     });
   }
   if (!body) throw new ApiError('bad_response', 'ردّ غير مفهوم من الخادم.', { retryable: true });

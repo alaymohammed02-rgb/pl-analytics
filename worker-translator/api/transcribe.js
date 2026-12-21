@@ -17,7 +17,7 @@ export const POST = handler(async (request) => {
   const { bytes, info } = await readAudio(form.get('audio'));
   const language = langOrEmpty(form.get('language'));
   const hints = langList(form.get('hints'));
-  const diarize = form.get('diarize') === '1';
+  const diarize = form.get('diarize') === '1' && !!config().diarizeModel;
   const refs = diarize ? speakerRefs(form.get('refs')) : [];
   addAudioSeconds(info.seconds);
   const r = await transcribe({ wav: bytes, seconds: info.seconds, language, hints, diarize, refs });

@@ -44,6 +44,12 @@ export class Segmenter {
     this.level = 0;
   }
 
+  /** Fewer, longer passages: each one counts against a free plan's daily requests. */
+  setPacing(saving) {
+    this.hangFrames = Math.round((saving ? 1400 : 700) / 20);
+    this.maxFrames = Math.round((saving ? 24000 : 15000) / 20);
+  }
+
   setSensitivity(name) {
     if (SENSITIVITY[name]) this.margin = SENSITIVITY[name];
   }

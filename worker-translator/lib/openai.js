@@ -1,4 +1,7 @@
-// Calls to the OpenAI API (server side only; the key never leaves the server).
+// Calls to the AI service (server side only; the key never leaves the server):
+// OpenAI, or Groq through its OpenAI-compatible endpoints. Groq's request
+// shapes were read from the official `groq-sdk` v1.6 type definitions (its docs
+// site could not be reached from the build machine).
 //
 // API shapes were taken from the official `openai` Node SDK v7.80 type
 // definitions (OpenAI's docs site could not be reached from the build machine):
@@ -34,25 +37,49 @@ async function call(path, init, { timeoutMs } = {}) {
   const text = await res.text();
   let body = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
-  if (!res.ok) throw upstreamError(res.status, body);
+  if (!res.ok) throw upstreamError(res.status, body, { provider: cfg.provider, retryAfter: Number(res.headers.get('retry-after')) || 0 });
   return body === null ? text : body;
 }
 
 /** Map an OpenAI error response to one of our error codes. */
-export function upstreamError(status, body) {
+export function upstreamError(status, body, { provider = 'openai', retryAfter = 0 } = {}) {
   const e = (body && body.error) || {};
   const code = String(e.code || e.type || '');
-  const msg = String(e.message || '').slice(0, 240);
+  // Groq puts the organisation id in its messages: do not pass it on.
+  const msg = String(e.message || '').replace(/ in organization `[^`]*`/g, '').slice(0, 240);
   const detail = [code, msg].filter(Boolean).join(': ');
   if (status === 401 || code === 'invalid_api_key') return new AppError('auth_failed', detail);
+  if (provider === 'groq' && (status === 429 || (status === 413 && code === 'rate_limit_exceeded'))) {
+    // Free-plan limits (their messages mention "billing", which is not an empty balance).
+    // A daily limit, or a long wait, stops listening; a short one is waited out.
+    const wait = Math.ceil(retryAfter || tryAgainSeconds(msg));
+    const daily = /per day|\((RPD|TPD|ASD)\)/i.test(String(e.message || ''));
+    if (daily || wait > 90) return new AppError('free_limit', detail, { retryAfter: wait });
+    return new AppError('rate_limited', detail, { retryAfter: wait });
+  }
   if (status === 429 && (code === 'insufficient_quota' || /quota|billing/i.test(msg))) return new AppError('quota_exceeded', detail);
-  if (status === 429) return new AppError('rate_limited', detail);
+  if (status === 429) return new AppError('rate_limited', detail, { retryAfter });
   if (status === 404 || code === 'model_not_found' || (status === 403 && /model/i.test(msg))) return new AppError('model_unavailable', detail);
   if (status === 403) return new AppError('auth_failed', detail);
   if (status >= 500) return new AppError('upstream_unavailable', detail);
   const err = new AppError('upstream_bad_request', detail);
   err.param = e.param || '';
   return err;
+}
+
+/** "Please try again in 14m24.5s" -> seconds. */
+function tryAgainSeconds(msg) {
+  const m = /try again in (?:(\d+)h)?(?:(\d+)m(?!s))?(?:([\d.]+)(ms|s))?/i.exec(msg);
+  if (!m) return 0;
+  const tail = Number(m[3] || 0) / (m[4] === 'ms' ? 1000 : 1);
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + tail;
+}
+
+/** Whisper writes words over noise or silence; its own scores show which. */
+export function speechSegments(segments) {
+  return segments.filter((x) => x && typeof x.text === 'string'
+    && !((x.no_speech_prob || 0) > 0.6 && (x.avg_logprob || 0) < -0.8)
+    && !((x.compression_ratio || 0) > 2.4));
 }
 
 /** exp(mean token logprob): a rough 0..1 confidence of the recogniser. */
@@ -98,6 +125,7 @@ export async function transcribe(opts) {
     }
   } else if (isWhisper) {
     fd.append('response_format', 'verbose_json');
+    fd.append('temperature', '0');
     if (opts.language) fd.append('language', opts.language);
   } else {
     fd.append('response_format', 'json');
@@ -118,9 +146,14 @@ export async function transcribe(opts) {
   else if (typeof body.language === 'string') languages = [normalizeLang(body.language)].filter(Boolean);
 
   let confidence = confidenceFromLogprobs(body.logprobs);
-  if (confidence === null && isWhisper && Array.isArray(body.segments) && body.segments.length) {
-    const avg = body.segments.reduce((s, x) => s + (x.avg_logprob || 0), 0) / body.segments.length;
-    confidence = Math.max(0, Math.min(1, Math.exp(avg)));
+  let transcript = body.text;
+  if (isWhisper && Array.isArray(body.segments) && body.segments.length) {
+    const kept = speechSegments(body.segments);
+    if (kept.length < body.segments.length) transcript = kept.map((x) => x.text).join('');
+    if (confidence === null && kept.length) {
+      const avg = kept.reduce((s, x) => s + (x.avg_logprob || 0), 0) / kept.length;
+      confidence = Math.max(0, Math.min(1, Math.exp(avg)));
+    }
   }
 
   let segments = null;
@@ -138,7 +171,7 @@ export async function transcribe(opts) {
 
   return {
     model,
-    text: body.text.trim(),
+    text: transcript.trim(),
     languages,
     confidence,
     segments,
@@ -182,6 +215,33 @@ For each item:
 
 export const GULF_NOTE = '\nStyle: write translation_ar in plain, natural Gulf Arabic (as spoken in the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman) instead of Modern Standard Arabic. The rules above still apply.';
 
+/** One chat request, stepping down when a model refuses a setting. */
+async function complete(req) {
+  const send = (r) => call('/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) });
+  try {
+    return await send(req);
+  } catch (err) {
+    if (err.code !== 'upstream_bad_request') throw err;
+    const about = err.param + ' ' + err.detail;
+    if (req.reasoning_effort && /reasoning/i.test(about)) {
+      const r = { ...req };
+      delete r.reasoning_effort;
+      delete r.include_reasoning;
+      return send(r);
+    }
+    // Strict JSON schema refused or not met: ask for plain JSON with the schema written out.
+    if (/json|schema|response_format/i.test(about)) {
+      const [system, user] = req.messages;
+      return send({
+        ...req,
+        messages: [{ ...system, content: system.content + '\nAnswer with JSON only, matching this JSON schema:\n' + JSON.stringify(req.response_format.json_schema.schema) }, user],
+        response_format: { type: 'json_object' },
+      });
+    }
+    throw err;
+  }
+}
+
 /**
  * Translate items into Arabic and identify their language.
  * items: [{id, text, detected?}], context: [string], echo: [string]
@@ -193,6 +253,8 @@ export async function translate({ items, context = [], echo = [], style = 'msa' 
     context,
     recently_read_aloud: echo,
   };
+  const groq = cfg.provider === 'groq';
+  const chars = items.reduce((n, i) => n + i.text.length, 0);
   const req = {
     model: cfg.translateModel,
     messages: [
@@ -200,22 +262,24 @@ export async function translate({ items, context = [], echo = [], style = 'msa' 
       { role: 'user', content: JSON.stringify(payload) },
     ],
     response_format: { type: 'json_schema', json_schema: { name: 'arabic_translations', strict: true, schema: TRANSLATE_SCHEMA } },
-    max_completion_tokens: 4000,
+    // Groq counts the room asked for against its tokens-per-minute limit.
+    max_completion_tokens: groq ? Math.min(4000, 1000 + chars * 2) : 4000,
   };
-  if (cfg.translateReasoning) req.reasoning_effort = cfg.translateReasoning;
+  if (groq) {
+    req.reasoning_effort = 'low';
+    req.include_reasoning = false;
+  } else if (cfg.translateReasoning) req.reasoning_effort = cfg.translateReasoning;
 
-  const send = (r) => call('/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) });
   let body;
+  let model = cfg.translateModel;
   try {
-    body = await send(req);
+    body = await complete(req);
   } catch (err) {
-    // Some models refuse a reasoning setting they do not support: try once without it.
-    if (err.code === 'upstream_bad_request' && req.reasoning_effort && /reasoning/i.test(err.param + ' ' + err.detail)) {
-      delete req.reasoning_effort;
-      body = await send(req);
-    } else {
-      throw err;
-    }
+    // Each Groq model has its own free limits: when the first has none left, try the second.
+    const spare = cfg.fallbackModel;
+    if (!spare || spare === model || !['rate_limited', 'free_limit', 'model_unavailable'].includes(err.code)) throw err;
+    model = spare;
+    body = await complete({ ...req, model });
   }
 
   const choice = body && Array.isArray(body.choices) && body.choices[0];
@@ -243,14 +307,21 @@ export async function translate({ items, context = [], echo = [], style = 'msa' 
     };
   });
   const u = body.usage || {};
-  return { model: cfg.translateModel, items: out, usage: { inputTokens: u.prompt_tokens || 0, outputTokens: u.completion_tokens || 0 } };
+  return { model, items: out, usage: { inputTokens: u.prompt_tokens || 0, outputTokens: u.completion_tokens || 0 } };
 }
 
-/** Cheap key check: ask for the transcription model's metadata. */
+/** Cheap key check: ask which models this key can use. */
 export async function checkKey() {
   const cfg = config();
   const models = [cfg.transcribeModel, cfg.translateModel];
   const result = {};
+  if (cfg.provider === 'groq') {
+    // Groq model ids contain "/": read the list once instead of one URL each.
+    const list = await call('/models', { method: 'GET' }, { timeoutMs: 10000 });
+    const ids = new Set(((list && list.data) || []).map((m) => m.id));
+    for (const m of models) result[m] = ids.has(m) ? 'ok' : 'model_unavailable';
+    return result;
+  }
   for (const m of models) {
     try {
       await call('/models/' + encodeURIComponent(m), { method: 'GET' }, { timeoutMs: 10000 });

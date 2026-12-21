@@ -1,4 +1,5 @@
 // Small helpers for JSON responses and user-facing errors.
+import { config } from './config.js';
 
 // Every error the browser can receive. `ar` is shown to the user.
 export const ERRORS = {
@@ -13,6 +14,7 @@ export const ERRORS = {
   method_not_allowed: { status: 405, ar: 'طريقة الطلب غير مسموحة.' },
   auth_failed: { status: 502, ar: 'رفضت OpenAI مفتاح الـ API (غير صحيح أو أُلغي).' },
   quota_exceeded: { status: 502, ar: 'نفد رصيد حساب OpenAI أو تجاوز حد الإنفاق.' },
+  free_limit: { status: 503, ar: 'وصلت إلى حد الخطة المجانية في OpenAI.' },
   rate_limited: { status: 503, ar: 'OpenAI تطلب التمهّل (حد الطلبات). سيُعاد المحاولة.' },
   model_unavailable: { status: 502, ar: 'النموذج المطلوب غير متاح لهذا الحساب.' },
   upstream_bad_request: { status: 502, ar: 'رفضت OpenAI الطلب.' },
@@ -27,11 +29,19 @@ export const ERRORS = {
 export const RETRYABLE = new Set(['rate_limited', 'upstream_unavailable', 'upstream_timeout', 'upstream_network', 'rate_limited_local']);
 
 export class AppError extends Error {
-  constructor(code, detail) {
+  constructor(code, detail, { retryAfter = 0 } = {}) {
     super(detail || code);
     this.code = ERRORS[code] ? code : 'internal';
     this.detail = detail || '';
+    this.retryAfter = retryAfter; // seconds the AI service asked us to wait
   }
+}
+
+/** "90" -> "دقيقتين تقريبًا" */
+export function waitText(sec) {
+  const min = Math.ceil(sec / 60);
+  if (min >= 90) return `حوالي ${Math.round(min / 60)} ساعة`;
+  return `حوالي ${min} دقيقة`;
 }
 
 const SECURITY_HEADERS = {
@@ -53,7 +63,11 @@ export function errorResponse(err) {
   const def = ERRORS[code];
   // `detail` never contains secrets: it is built from upstream error codes/messages only.
   const detail = err instanceof AppError ? String(err.detail || '').slice(0, 300) : '';
-  return json({ error: { code, message: def.ar, detail, retryable: RETRYABLE.has(code) } }, def.status);
+  // The messages name the AI service; show the one actually in use.
+  let message = config().provider === 'groq' ? def.ar.replaceAll('OpenAI', 'Groq').replace('OPENAI_API_KEY', 'GROQ_API_KEY') : def.ar;
+  const retryAfter = err instanceof AppError ? err.retryAfter : 0;
+  if (code === 'free_limit' && retryAfter) message += ` جرّب بعد ${waitText(retryAfter)}.`;
+  return json({ error: { code, message, detail, retryable: RETRYABLE.has(code), ...(retryAfter ? { retryAfter } : {}) } }, def.status);
 }
 
 /** Wrap a handler so every thrown error becomes a JSON error response. */

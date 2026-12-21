@@ -18,6 +18,9 @@ beforeEach(() => {
   delete process.env.VERCEL;
   delete process.env.TRANSCRIBE_MODEL;
   delete process.env.TRANSLATE_REASONING;
+  delete process.env.GROQ_API_KEY;
+  delete process.env.GROQ_BASE_URL;
+  delete process.env.AI_PROVIDER;
   mock.state.requests.length = 0;
   mock.state.transcripts.length = 0;
   mock.state.fail = null;
@@ -212,4 +215,70 @@ test('check: verifies the key against both models', async () => {
   process.env.OPENAI_API_KEY = 'bad';
   const r = await check.POST(new Request('http://localhost/api/check', { method: 'POST' }));
   assert.equal((await r.json()).error.code, 'auth_failed');
+});
+
+function useGroq() {
+  process.env.GROQ_API_KEY = 'test-key';
+  process.env.GROQ_BASE_URL = process.env.OPENAI_BASE_URL;
+}
+const item = (id, text) => ({ id, text });
+
+test('groq: a Groq key selects Groq; health says so and has no speaker separation', async () => {
+  useGroq();
+  const j = await (await health.GET(new Request('http://localhost/api/health'))).json();
+  assert.equal(j.provider, 'groq');
+  assert.equal(j.diarize, false);
+  assert.equal(j.models.transcribe, 'whisper-large-v3');
+  process.env.AI_PROVIDER = 'openai';
+  assert.equal((await (await health.GET(new Request('http://localhost/api/health'))).json()).provider, 'openai');
+});
+
+test('groq: whisper request, language name to code, noise and repetition segments dropped', async () => {
+  useGroq();
+  const seg = (text, over = {}) => ({ text, avg_logprob: -0.2, no_speech_prob: 0.02, compression_ratio: 1.2, ...over });
+  mock.state.transcripts.push({ text: ' سامان Thank you. la la la', language: 'Urdu', segments: [seg(' سامان'), seg(' Thank you.', { no_speech_prob: 0.9, avg_logprob: -1.2 }), seg(' la la la', { compression_ratio: 3.1 })] });
+  const r = await transcribe.POST(audioReq({ diarize: '1', hints: 'ur,hi' }));
+  const j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.equal(j.text, 'سامان');
+  assert.deepEqual(j.languages, ['ur']);
+  assert.ok(Math.abs(j.confidence - Math.exp(-0.2)) < 1e-9);
+  const f = mock.state.requests.at(-1).form;
+  assert.equal(f.model, 'whisper-large-v3');
+  assert.equal(f.response_format, 'verbose_json');
+  assert.equal(f['languages[]'], undefined);
+  assert.equal(f['include[]'], undefined);
+});
+
+test('groq: translation request, and the second model when the first is out of free requests', async () => {
+  useGroq();
+  const limit = (what) => ({ error: { message: `Rate limit reached for model \`m\` in organization \`org_secret\` on ${what}: Limit 100, Used 100. Please try again in 14m24s. Upgrade at https://console.groq.com/settings/billing`, type: 'requests', code: 'rate_limit_exceeded' } });
+  mock.state.fail = { path: '/chat/completions', status: 429, body: limit('requests per day (RPD)'), times: 1 };
+  const ok = await (await translate.POST(jsonReq('/api/translate', { items: [item('1', 'hello')] }))).json();
+  assert.equal(ok.model, 'openai/gpt-oss-20b', JSON.stringify(ok));
+  const sent = mock.state.requests.at(-1).json;
+  assert.equal(sent.include_reasoning, false);
+  assert.equal(sent.reasoning_effort, 'low');
+  assert.ok(sent.max_completion_tokens <= 1100);
+
+  mock.state.fail = { path: '/chat/completions', status: 429, body: limit('requests per day (RPD)'), times: -1 };
+  const r = await translate.POST(jsonReq('/api/translate', { items: [item('1', 'hello')] }));
+  const j = await r.json();
+  assert.equal(j.error.code, 'free_limit', JSON.stringify(j));
+  assert.equal(j.error.retryable, false);
+  assert.equal(j.error.retryAfter, 864);
+  assert.ok(j.error.message.includes('Groq') && j.error.message.includes('15 دقيقة'), j.error.message);
+  assert.ok(!j.error.detail.includes('org_secret'));
+
+  mock.state.fail = { path: '/chat/completions', status: 429, body: { error: { code: 'rate_limit_exceeded', message: 'Rate limit reached on requests per minute (RPM). Please try again in 6s. See /settings/billing' } }, times: -1 };
+  const slow = await (await translate.POST(jsonReq('/api/translate', { items: [item('1', 'hello')] }))).json();
+  assert.equal(slow.error.code, 'rate_limited');
+  assert.equal(slow.error.retryAfter, 6);
+});
+
+test('groq: check reads the model list once', async () => {
+  useGroq();
+  mock.state.models = ['whisper-large-v3', 'openai/gpt-oss-120b'];
+  const j = await (await check.POST(jsonReq('/api/check', {}))).json();
+  assert.deepEqual(j.models, { 'whisper-large-v3': 'ok', 'openai/gpt-oss-120b': 'ok' });
 });
