@@ -25,7 +25,7 @@ These were actually executed:
 
 * **Unit tests:** 36 of 36 passed (`npm test`).
 * **Fuzz:** 10,000 hands, run six times with different random seeds. All passed. One run had 1,272 heads-up and 8,728 multiway hands, 7,794 with side pots and 843 with split pots.
-* **Academy browser test:** 8 of 8 checks passed on an emulated Pixel 7 (Chromium device emulation).
+* **Academy browser test:** 8 of 8 checks passed on an emulated Pixel 7 (Chromium device emulation), last run 22 Dec 2026 after the visual update.
 * **Sandbox, by hand (bubblewrap level):**
   * a normal bot works;
   * an infinite loop is stopped at the deadline;

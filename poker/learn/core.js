@@ -174,6 +174,7 @@
     return { key: 'middle', ar: 'موقع متوسط' };
   }
   const pct = (x) => Math.round(x * 100) + '%';
+  const nf = (n) => Number(n).toLocaleString('en-US');
 
   function sizeTo(view, frac) {
     const L = view.legal;
@@ -215,7 +216,7 @@
       const tier = startingTier(view.myCards);
       reasons.push(`يدك الأولى (${handCode(view.myCards)}) حسب دليل المبتدئين: ${TIER_AR[tier]}. موقعك: ${pos.ar}.`);
     }
-    if (call > 0) reasons.push(`عليك دفع ${call} لتنافس على وعاء فيه ${view.pot}: تحتاج أن تفوز ${pct(needed)} من المرات على الأقل حتى لا تخسر على المدى البعيد.`);
+    if (call > 0) reasons.push(`عليك دفع ${nf(call)} لتنافس على وعاء فيه ${nf(view.pot)}: تحتاج أن تفوز ${pct(needed)} من المرات على الأقل حتى لا تخسر على المدى البعيد.`);
     let action, label;
     const strongBar = Math.min(0.85, fair * 1.6 + 0.05);
     const valueBar = Math.min(0.7, fair * 1.25 + 0.02);
@@ -225,14 +226,14 @@
       if ((tier === 'premium' || (tier === 'strong' && call <= view.bigBlind * 3)) && canRaise) {
         const to = sizeTo(view, 1);
         action = to >= L.raise.max ? { type: 'allin' } : { type: L.raiseKind, amount: to };
-        label = to >= L.raise.max ? 'ادخل بكل رقائقك' : 'ارفع إلى ' + to;
+        label = to >= L.raise.max ? 'ادخل بكل رقائقك' : 'ارفع إلى ' + nf(to);
         reasons.push('اليد قوية: ارفع لتبني الوعاء وتُبعد الأيدي الضعيفة.');
       } else if ((tier === 'premium' || tier === 'strong') && call > 0) {
-        action = { type: 'call' }; label = 'جارِ (' + call + ')';
+        action = { type: 'call' }; label = 'جارِ ' + nf(call);
         reasons.push('يد جيدة لكن الرفع كبير أمامك: المجاراة أهدأ.');
       } else if (tier === 'speculative' && call <= view.bigBlind * 2 && (pos.key === 'late' || pos.key === 'blind' || call === 0)) {
         action = call === 0 ? { type: 'check' } : { type: 'call' };
-        label = call === 0 ? 'مرّر (تشيك)' : 'جارِ (' + call + ')';
+        label = call === 0 ? 'مرّر (تشيك)' : 'جارِ ' + nf(call);
         reasons.push('يد تحتاج أن تتحسن: ادخل فقط إذا كان السعر رخيصاً.');
       } else if (call === 0) {
         action = { type: 'check' }; label = 'مرّر (تشيك)';
@@ -246,19 +247,19 @@
       const stackAfter = L.stack - (to - L.bet);
       const shove = to >= L.raise.max || stackAfter < view.pot * 0.5;
       action = shove ? { type: 'allin' } : { type: L.raiseKind, amount: to };
-      label = shove ? 'ادخل بكل رقائقك' : (L.raiseKind === 'bet' ? 'راهن ' : 'ارفع إلى ') + to;
+      label = shove ? 'ادخل بكل رقائقك' : (L.raiseKind === 'bet' ? 'راهن ' : 'ارفع إلى ') + nf(to);
       reasons.push('يدك على الأغلب الأقوى: راهن لتأخذ قيمة من الأيدي الأضعف.');
     } else if (call === 0) {
       if (eq >= valueBar && L.raise) {
         const to = sizeTo(view, 0.5);
-        action = { type: L.raiseKind, amount: to }; label = 'راهن ' + to;
+        action = { type: L.raiseKind, amount: to }; label = 'راهن ' + nf(to);
         reasons.push('يدك فوق المعدل: رهان متوسط (نصف الوعاء).');
       } else {
         action = { type: 'check' }; label = 'مرّر (تشيك)';
         reasons.push('يدك ليست قوية بما يكفي للرهان: مرّر وشاهد الورقة التالية مجاناً.');
       }
     } else if (eq >= needed + 0.03) {
-      action = { type: 'call' }; label = 'جارِ (' + call + ')';
+      action = { type: 'call' }; label = 'جارِ ' + nf(call);
       reasons.push(`فرصتك ${pct(eq)} أكبر من المطلوب ${pct(needed)}: المجاراة رابحة على المدى البعيد.`);
     } else {
       action = { type: 'fold' }; label = 'انسحب';
@@ -348,7 +349,7 @@
     return {
       type: 'whoWins', a, b, board,
       question: 'من يفوز في هذه المواجهة؟',
-      options: [{ id: 'a', text: 'اللاعب أ' }, { id: 'b', text: 'اللاعب ب' }, { id: 'tie', text: 'تعادل (يقتسمان الوعاء)' }],
+      options: [{ id: 'a', text: 'اللاعب أ' }, { id: 'b', text: 'اللاعب ب' }, { id: 'tie', text: 'تعادل' }],
       answer,
       explain: `أ: ${CAT_AR[cat10(sa)]} · ب: ${CAT_AR[cat10(sb)]}. ` + (answer === 'tie' ? 'نفس اليد بنفس الأوراق الجانبية: يقتسمان.' : (sa !== sb && cat10(sa) === cat10(sb) ? 'نفس نوع اليد، والفرق في الورقة الأعلى أو الورقة الجانبية (الكيكر).' : '')),
     };
@@ -398,10 +399,10 @@
       const answer = eq > needed ? 'call' : 'fold';
       return {
         type: 'potOdds', a, b, board, pot: potNow, bet,
-        question: `في الوعاء ${potNow} (فيه رهان الخصم ${bet}). عليك دفع ${bet}. هل تجاري أو تنسحب؟`,
+        question: `في الوعاء ${nf(potNow)} (فيه رهان الخصم ${nf(bet)}). عليك دفع ${nf(bet)}. هل تجاري أو تنسحب؟`,
         options: [{ id: 'call', text: 'جارِ' }, { id: 'fold', text: 'انسحب' }],
         answer,
-        explain: `تحتاج ${bet} ÷ (${potNow} + ${bet}) = ${pct(needed)} على الأقل. فرصتك الدقيقة ضد يده ${pct(eq)}، فالصحيح: ${answer === 'call' ? 'جارِ' : 'انسحب'}.`,
+        explain: `تحتاج ${nf(bet)} ÷ (${nf(potNow)} + ${nf(bet)}) = ${pct(needed)} على الأقل. فرصتك الدقيقة ضد يده ${pct(eq)}، فالصحيح: ${answer === 'call' ? 'جارِ' : 'انسحب'}.`,
       };
     }
     return quizWhoWins();

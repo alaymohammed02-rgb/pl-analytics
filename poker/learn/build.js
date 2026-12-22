@@ -21,17 +21,35 @@ function engineBundle() {
 const js = [engineBundle(), read('learn/core.js'), read('learn/lessons.js'), read('learn/app.js')];
 const css = read('learn/learn.css');
 const tpl = read('learn/template.html');
-const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">';
+// Fonts are shipped with the page (SIL Open Font License, see learn/fonts/OFL-*.txt), so nothing
+// is requested from another site and the page looks the same offline and on every phone.
+const AR = 'U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC';
+const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const FACES = [];
+for (const w of [400, 700, 800]) {
+  FACES.push(['Cairo', w, `cairo-arabic-${w}-normal.woff2`, AR], ['Cairo', w, `cairo-latin-${w}-normal.woff2`, LAT]);
+}
+FACES.push(['Barlow Condensed', 700, 'barlow-condensed-latin-700-normal.woff2', LAT]);
+function fontCss(inline) {
+  const head = '/* Cairo (c) The Cairo Project Authors; Barlow Condensed (c) The Barlow Project Authors; SIL Open Font License 1.1 */\n';
+  return head + FACES.map(([fam, w, file, range]) => {
+    const src = inline ? 'data:font/woff2;base64,' + fs.readFileSync(path.join(__dirname, 'fonts', file)).toString('base64') : 'fonts/' + file;
+    return `@font-face{font-family:"${fam}";font-style:normal;font-weight:${w};font-display:swap;src:url(${src}) format("woff2");unicode-range:${range}}`;
+  }).join('\n') + '\n';
+}
+const FONTS = '';
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
-const single = tpl.replace('<!--FONTS-->', FONTS).replace('<!--CSS-->', `<style>\n${css}</style>`)
+const single = tpl.replace('<!--FONTS-->', FONTS).replace('<!--CSS-->', `<style>\n${fontCss(true)}${css}</style>`)
   .replace('<!--JS-->', js.map((j) => `<script>\n${safe(j)}</script>`).join('\n'));
 fs.writeFileSync(path.join(__dirname, 'dist', 'poker-academy.html'), single);
 
 const pub = path.join(root, 'public', 'learn');
 fs.mkdirSync(pub, { recursive: true });
-fs.writeFileSync(path.join(pub, 'learn.css'), css);
+fs.writeFileSync(path.join(pub, 'learn.css'), fontCss(false) + css);
+fs.mkdirSync(path.join(pub, 'fonts'), { recursive: true });
+for (const f of fs.readdirSync(path.join(__dirname, 'fonts'))) fs.copyFileSync(path.join(__dirname, 'fonts', f), path.join(pub, 'fonts', f));
 fs.writeFileSync(path.join(pub, 'academy.js'), js.join('\n'));
 fs.writeFileSync(path.join(pub, 'index.html'), tpl.replace('<!--FONTS-->', '').replace('<!--CSS-->', '<link rel="stylesheet" href="learn.css">').replace('<!--JS-->', '<script src="academy.js"></script>'));
 console.log('built', (single.length / 1024).toFixed(0) + ' KB single file');

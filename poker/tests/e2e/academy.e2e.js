@@ -76,10 +76,14 @@ const FILE = 'file://' + path.join(__dirname, '..', '..', 'learn', 'dist', 'poke
     await check('four-colour deck toggles', async () => {
       await page.goto(FILE + '#prefs');
       const col = () => page.evaluate(() => getComputedStyle(document.querySelector('#p-sample .c.s-d')).color);
+      // expected colours = the stylesheet's own --blue and --red, resolved by the browser
+      const ref = (v) => page.evaluate((name) => { const e = document.createElement('i'); e.style.color = `var(${name})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; }, v);
+      const blue = await ref('--blue'), red = await ref('--red');
+      assert.notEqual(blue, red);
       if (!(await page.isChecked('#p-four'))) await page.check('#p-four');
-      assert.equal(await col(), 'rgb(35, 97, 214)');
+      assert.equal(await col(), blue, 'diamonds blue with four colours');
       await page.uncheck('#p-four');
-      assert.equal(await col(), 'rgb(214, 48, 60)');
+      assert.equal(await col(), red, 'diamonds red with two colours');
     });
     await check('no sideways scrolling at 412 px, and in landscape', async () => {
       for (const h of ['#lessons', '#quiz', '#practice']) {

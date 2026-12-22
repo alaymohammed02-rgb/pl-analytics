@@ -9,8 +9,15 @@
 <link rel="stylesheet" href="learn.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="su-h" viewBox="0 0 100 100"><path fill="currentColor" d="M50 90C22 68 5 52 5 31 5 16 16 6 29 6c9 0 16 5 21 13C55 11 62 6 71 6c13 0 24 10 24 25 0 21-17 37-45 59z"/></symbol>
+  <symbol id="su-d" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C62 22 75 37 90 50 75 63 62 78 50 96 38 78 25 63 10 50 25 37 38 22 50 4z"/></symbol>
+  <symbol id="su-s" viewBox="0 0 100 100"><path fill="currentColor" d="M50 5C36 25 7 39 7 60c0 13 10 22 22 22 8 0 15-4 18-10-1 9-5 16-12 23h30c-7-7-11-14-12-23 3 6 10 10 18 10 12 0 22-9 22-22C93 39 64 25 50 5z"/></symbol>
+  <symbol id="su-c" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="28" r="19"/><circle cx="27" cy="58" r="19"/><circle cx="73" cy="58" r="19"/><circle cx="50" cy="52" r="11"/><path d="M46 58c-1 16-5 27-12 36h32c-7-9-11-20-12-36z"/></g></symbol>
+  <symbol id="chip" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="currentColor"/><g fill="#fffaf0"><rect x="43" y="2" width="14" height="15" rx="2"/><rect x="43" y="2" width="14" height="15" rx="2" transform="rotate(60 50 50)"/><rect x="43" y="2" width="14" height="15" rx="2" transform="rotate(120 50 50)"/><rect x="43" y="2" width="14" height="15" rx="2" transform="rotate(180 50 50)"/><rect x="43" y="2" width="14" height="15" rx="2" transform="rotate(240 50 50)"/><rect x="43" y="2" width="14" height="15" rx="2" transform="rotate(300 50 50)"/></g><circle cx="50" cy="50" r="30" fill="none" stroke="#fffaf0" stroke-width="3" stroke-dasharray="5 4"/><circle cx="50" cy="50" r="24" fill="currentColor"/><circle cx="50" cy="50" r="48" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/></symbol>
+</svg>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true">♠</span><div><h1>أكاديمية البوكر</h1><p>تكساس هولدم من الصفر · رقائق وهمية فقط</p></div></div>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#su-s"/></svg></span><div><h1>أكاديمية البوكر</h1><p>تكساس هولدم من الصفر · رقائق وهمية فقط</p></div></div>
   <nav>
     <a href="#lessons">الدروس</a>
     <a href="#quiz">الاختبارات</a>
@@ -45,7 +52,7 @@
     <h2>الإعدادات</h2>
     <div class="card prefs">
       <label class="sw"><input type="checkbox" id="p-four"> أوراق بأربعة ألوان</label>
-      <p class="small">♠ أسود، ♥ أحمر، ♦ أزرق، ♣ أخضر: تعرف النوع بنظرة. بدونها: أحمر وأسود فقط.</p>
+      <p class="small"><span class="ins s-s"><svg class="su" viewBox="0 0 100 100" aria-hidden="true"><use href="#su-s"/></svg></span> أسود، <span class="ins s-h"><svg class="su" viewBox="0 0 100 100" aria-hidden="true"><use href="#su-h"/></svg></span> أحمر، <span class="ins s-d"><svg class="su" viewBox="0 0 100 100" aria-hidden="true"><use href="#su-d"/></svg></span> أزرق، <span class="ins s-c"><svg class="su" viewBox="0 0 100 100" aria-hidden="true"><use href="#su-c"/></svg></span> أخضر: تعرف النوع بنظرة. بدونها: أحمر وأسود فقط.</p>
       <div id="p-sample"></div>
       <label class="sw"><input type="checkbox" id="p-coach"> المدرب يقترح عليّ في طاولة التدريب</label>
       <label for="p-bots">عدد اللاعبين الآليين</label>
