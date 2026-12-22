@@ -30,6 +30,13 @@ export function config() {
     provider,
     ...ai,
     baseUrl: ai.baseUrl.replace(/\/+$/, ''),
+    ethio: { // Amharic and Tigrinya (lib/ethio.js)
+      token: (env.HF_TOKEN || '').trim(),
+      space: (env.HF_SPACE_URL || 'https://badrex-ethio-asr-multilingual-demo.hf.space').replace(/\/+$/, ''),
+      model: env.HF_SPACE_MODEL || 'Ethio-ASR-600M (w2v-bert-2.0)',
+      hub: (env.HF_HUB_URL || 'https://huggingface.co').replace(/\/+$/, ''),
+      timeoutMs: num(env.HF_TIMEOUT_MS, 35000),
+    },
     accessCode: (env.APP_ACCESS_CODE || '').trim(),
     translateReasoning: env.TRANSLATE_REASONING === undefined ? 'low' : env.TRANSLATE_REASONING.trim(),
     maxAudioMinutesPerDay: num(env.MAX_AUDIO_MINUTES_PER_DAY, 240),

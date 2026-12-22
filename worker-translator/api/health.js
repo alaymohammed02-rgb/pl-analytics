@@ -10,6 +10,7 @@ export const GET = handler(async (request) => {
     configured: !!c.apiKey,
     provider: c.provider,
     diarize: !!c.diarizeModel,
+    ethio: !!c.ethio.token,
     accessCodeRequired: !!c.accessCode || !isLocalRequest(request),
     accessCodeSet: !!c.accessCode,
     models: { transcribe: c.transcribeModel, diarize: c.diarizeModel, translate: c.translateModel },

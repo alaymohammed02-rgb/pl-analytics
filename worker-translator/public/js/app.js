@@ -763,6 +763,10 @@ function renderHealth() {
   $('diarizeSub').textContent = h.diarize === false
     ? 'غير متاح مع Groq.'
     : '«متحدث 1، 2…» مؤقتة وليست هوية أحد، وقد تخطئ. تستخدم نموذجًا آخر بلا اكتشاف تلقائي للّغة ولا نسبة ثقة.';
+  $('ethioNote').textContent = h.ethio
+    ? 'الأمهرية والتغرينية: اخترها يدويًا قبل الكلام، فالاكتشاف التلقائي لا يعرف التغرينية. اختيار أي منهما يفهم الاثنتين. يُرسل صوتهما إلى Hugging Face بدل ' + (groq ? 'Groq' : 'OpenAI') + '.'
+    : 'التغرينية لا تعمل بعد: تحتاج مفتاح Hugging Face المجاني (HF_TOKEN) في إعدادات الخادم. والأمهرية ضعيفة جدًا بدونه.';
+  $('ethioPriv').hidden = !h.ethio;
   segmenter.setPacing(groq); // longer passages: fewer requests against the free limits
 }
 

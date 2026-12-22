@@ -23,6 +23,7 @@ export const LANGUAGES = [
   { code: 'id', en: 'Indonesian', ar: 'الإندونيسية', listed: true },
   { code: 'ar', en: 'Arabic', ar: 'العربية', listed: true },
   { code: 'am', en: 'Amharic', ar: 'الأمهرية', listed: false },
+  { code: 'ti', en: 'Tigrinya', ar: 'التغرينية', listed: false },
   { code: 'so', en: 'Somali', ar: 'الصومالية', listed: false },
   { code: 'sw', en: 'Swahili', ar: 'السواحلية', listed: true },
   { code: 'ps', en: 'Pashto', ar: 'البشتو', listed: false },

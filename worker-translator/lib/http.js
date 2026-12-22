@@ -22,11 +22,15 @@ export const ERRORS = {
   upstream_timeout: { status: 504, ar: 'انتهت مهلة الاتصال بـ OpenAI.' },
   upstream_network: { status: 503, ar: 'تعذّر الوصول إلى OpenAI من الخادم.' },
   upstream_invalid: { status: 502, ar: 'ردّ غير متوقع من OpenAI.' },
+  ethio_not_configured: { status: 503, ar: 'التغرينية تحتاج مفتاح Hugging Face المجاني (HF_TOKEN) في إعدادات الخادم.' },
+  ethio_auth: { status: 502, ar: 'لم تقبل Hugging Face المفتاح (HF_TOKEN). تأكد أنه منسوخ كاملًا.' },
+  ethio_limit: { status: 503, ar: 'انتهت الدقائق المجانية اليوم للأمهرية والتغرينية في Hugging Face. جرّب غدًا، أو اختر لغة أخرى.' },
+  ethio_unavailable: { status: 503, ar: 'خدمة الأمهرية والتغرينية المجانية لا ترد الآن. قد تكون نائمة وتحتاج دقائق لتعمل.' },
   internal: { status: 500, ar: 'خطأ داخلي في الخادم.' },
 };
 
 // Codes the browser may retry automatically.
-export const RETRYABLE = new Set(['rate_limited', 'upstream_unavailable', 'upstream_timeout', 'upstream_network', 'rate_limited_local']);
+export const RETRYABLE = new Set(['rate_limited', 'upstream_unavailable', 'upstream_timeout', 'upstream_network', 'rate_limited_local', 'ethio_unavailable']);
 
 export class AppError extends Error {
   constructor(code, detail, { retryAfter = 0 } = {}) {

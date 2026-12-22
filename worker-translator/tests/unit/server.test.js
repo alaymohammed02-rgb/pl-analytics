@@ -21,6 +21,8 @@ beforeEach(() => {
   delete process.env.GROQ_API_KEY;
   delete process.env.GROQ_BASE_URL;
   delete process.env.AI_PROVIDER;
+  delete process.env.HF_TOKEN;
+  delete process.env.HF_SPACE_URL;
   mock.state.requests.length = 0;
   mock.state.transcripts.length = 0;
   mock.state.fail = null;

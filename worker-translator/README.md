@@ -96,6 +96,34 @@ translation (`openai/gpt-oss-20b` when the first is out of free requests).
 - No speaker separation.
 - Not tried against the real Groq service: tested with the local test double.
 
+## Amharic and Tigrinya (free, Hugging Face)
+
+Whisper has no Tigrinya. On one clear recording each (15-18 s, the Space's own
+examples) `whisper-large-v3` took Tigrinya for Pashto or Arabic and wrote
+repeated letters for Amharic. So with `HF_TOKEN` set these two languages are
+recognised by [Ethio-ASR 600M](https://huggingface.co/badrex/Ethio-ASR-multilingual-600M)
+(CC-BY-4.0, Ethio-ASR team), running in its authors' public
+[Hugging Face Space](https://huggingface.co/spaces/badrex/Ethio-ASR-multilingual-demo).
+The text is then translated by the main AI service like any other language.
+
+- **Token:** a free Hugging Face account, then a *Fine-grained* token with **no
+  permission ticked**. It is sent to a public Space and only says whose free
+  minutes are used.
+- **Accuracy (the authors' test):** 23% of words wrong in Amharic, 35% in
+  Tigrinya. Real noise will be worse.
+- **Limit:** a free account has 5 GPU minutes a day (Hugging Face docs, Dec
+  2026). The Space asks for 60 s per request, so the last minute may be refused.
+  How many passages that gives was not measured.
+- **Choose the language by hand** in اللغات: automatic detection cannot find
+  Tigrinya. Either choice hears both, and the card shows which one was heard.
+- **Dependence:** the Space belongs to someone else. It can sleep, change or
+  close, and its audio retention is not known. `HF_SPACE_URL` points the app to
+  your own copy (free accounts older than 30 days may host two).
+- **Tested:** the model itself, run on this machine on the two recordings; the
+  real Space's protocol up to its "no free minutes" answer; the rest with a
+  stand-in. **Not tested:** a successful answer from the real Space, a real
+  token, and the Arabic translation of real Tigrinya.
+
 ## Costs (paid OpenAI usage; OpenAI is not free to run)
 
 | Part | Billed by | Price seen (Dec 2026) |

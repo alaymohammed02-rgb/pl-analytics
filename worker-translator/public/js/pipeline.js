@@ -20,6 +20,7 @@ const SPEECH_WAIT_MS = 20000; // reading aloud waits this long for an earlier pa
 export const LOW_CONFIDENCE = 0.55; // below this the recogniser's own score marks a passage "uncertain"
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const HALT_ETHIO = new Set(['ethio_not_configured', 'ethio_auth', 'ethio_limit']);
 const TERMINAL = new Set(['done', 'error', 'dropped', 'disabled', 'unclear']);
 
 export class Pipeline {
@@ -167,7 +168,7 @@ export class Pipeline {
         return await fn();
       } catch (err) {
         const code = err && err.code;
-        if (code === 'access_code_required' || code === 'access_code_not_set' || code === 'not_configured' || code === 'auth_failed' || code === 'quota_exceeded' || code === 'free_limit' || code === 'daily_limit') {
+        if (code === 'access_code_required' || code === 'access_code_not_set' || code === 'not_configured' || code === 'auth_failed' || code === 'quota_exceeded' || code === 'free_limit' || code === 'daily_limit' || HALT_ETHIO.has(code)) {
           this.halted = code;
           p.state = 'halted';
           for (const id of p.itemIds) this._setItem({ ...this.items.get(id), state: 'waiting', error: { code, message: err.message } });
@@ -225,7 +226,9 @@ export class Pipeline {
     this.usage.passages++;
     this.onUsage(this.usage);
 
-    const manual = s.mode !== 'auto' ? s.mode : '';
+    // The Amharic / Tigrinya recogniser says which of the two it heard, whichever was chosen.
+    const told = r.engine === 'ethio' && r.languages && r.languages.length === 1;
+    const manual = s.mode !== 'auto' && !(told && r.languages[0] !== s.mode) ? s.mode : '';
     const recLang = manual || (r.languages && r.languages.length === 1 ? r.languages[0] : '');
     const multi = !manual && r.languages && r.languages.length > 1;
     const base = this.items.get(p.id);

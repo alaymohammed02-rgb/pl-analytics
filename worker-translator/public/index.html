@@ -96,6 +96,7 @@
     <h3>لغة الكلام المسموع</h3>
     <div class="group" id="modeList"></div>
     <p class="muted small">«تلقائي» يكتشف لغة كل مقطع. إن أخطأ الاكتشاف، اختر لغة المتحدث يدويًا.</p>
+    <p class="muted small" id="ethioNote"></p>
 
     <h3>اللغات المفعّلة</h3>
     <div class="group" id="enabledList"></div>
@@ -142,7 +143,7 @@
       <label class="row"><span class="row-main"><span class="row-title">حفظ النص في السجل</span><span class="row-sub">على هذا الهاتف فقط</span></span><span class="switch"><input type="checkbox" data-set="saveHistory"><span></span></span></label>
       <label class="row"><span class="row-main"><span class="row-title">حفظ الصوت أيضًا</span><span class="row-sub">مغلق افتراضيًا. لا تفعّله إلا بموافقة كل من يُسجَّل صوته.</span></span><span class="switch"><input type="checkbox" id="keepAudio"><span></span></span></label>
       <label class="row"><span class="row-main"><span class="row-title">تذكير الموافقة في كل جلسة</span></span><span class="switch"><input type="checkbox" data-set="consentEachSession"><span></span></span></label>
-      <div class="row"><span class="row-main"><span class="row-title">الصوت المُرسَل</span><span class="row-sub">يُرسل كلام كل مقطع إلى الخادم ثم إلى <span class="ai-name">OpenAI</span> للتعرّف والترجمة، ولا يحفظه الخادم. الصمت لا يُرسل.</span></span></div>
+      <div class="row"><span class="row-main"><span class="row-title">الصوت المُرسَل</span><span class="row-sub">يُرسل كلام كل مقطع إلى الخادم ثم إلى <span class="ai-name">OpenAI</span> للتعرّف والترجمة، ولا يحفظه الخادم. الصمت لا يُرسل.<span id="ethioPriv" hidden> صوت الأمهرية والتغرينية يذهب إلى صفحة Ethio-ASR العامة في Hugging Face، ولا نعرف مدة حفظه عندهم.</span></span></span></div>
     </div>
 
     <h3>الحالة</h3>

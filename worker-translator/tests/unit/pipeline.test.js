@@ -177,3 +177,17 @@ test('asked to wait by a free plan: waits, then translates; a daily limit stops 
   await sleep(40);
   assert.deepEqual([...p.items.values()].map((i) => i.state), ['waiting', 'waiting', 'waiting', 'waiting']);
 });
+
+test('Tigrinya chosen, Amharic heard: the card carries the language that was heard', async () => {
+  const sent = [];
+  const api = {
+    async transcribe() { return { text: 'ሰላም', languages: ['am'], engine: 'ethio', confidence: null }; },
+    async translate({ items }) { sent.push(...items); return { items: items.map((x) => ({ id: x.id, ok: true, language: x.detected, intelligible: true, arabic: 'سلام' })) }; },
+  };
+  const p = new Pipeline({ api, getSettings: () => settings({ mode: 'ti' }), reader: fakeReader() });
+  p.reset('t');
+  const id = p.addPassage(passage());
+  await until(() => p.items.get(id).state === 'done');
+  assert.equal(p.items.get(id).lang, 'am');
+  assert.equal(sent[0].detected, 'am');
+});
