@@ -114,6 +114,8 @@ const untranslated=sel=>{const o=[];document.querySelectorAll(sel).forEach(r=>{c
   await pg.reload();await pg.waitForSelector('#mb .mb-days',{timeout:60000});await pg.waitForTimeout(400);
   await pg.evaluate(dd=>{const b=document.querySelector(`#mb .mb-days button[data-d="${dd}"]`);if(b)b.click()},new Date(Date.parse(fx.k)).toLocaleDateString('sv-SE'));await pg.waitForTimeout(300);
   ok(f1===1&&await pg.$$eval('#mb .mb-g.f',a=>a.length)===1,'a folded league stays folded on this device');
+  /* a day with one league: folding it already folded everything, so the button reads "Show all"; open it first */
+  if(await pg.$('#mb [data-all="show"]')){await pg.click('#mb [data-all]');await pg.waitForTimeout(200)}
   await pg.click('#mb [data-all]');await pg.waitForTimeout(200);ok(await pg.evaluate(()=>[...document.querySelectorAll('#mb .mb-g')].every(g=>g.classList.contains('f'))&&/Show all/.test(document.querySelector('#mb [data-all]').textContent)),'"Hide all" folds every league, then offers "Show all"');
   await pg.click('#mb [data-all]');await pg.waitForTimeout(200);
   }
