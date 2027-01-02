@@ -1,0 +1,65 @@
+[
+ {
+  "slot": "archive_curie",
+  "file": "archive_curie_1.jpg",
+  "caption": "بيير وماري كوري في مختبرهما",
+  "title": "File:Pierre and Marie Curie.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pierre_and_Marie_Curie.jpg",
+  "license": "Public domain",
+  "credit": "Pierre and Marie Curie.jpg — Unknown photographer — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "archive_mendeleev",
+  "file": "archive_mendeleev_1.png",
+  "caption": "جدول مندلييف الدوري الأصلي (1869)",
+  "title": "File:Mendeleev's 1869 periodic table.png",
+  "source": "https://commons.wikimedia.org/wiki/File:Mendeleev%27s_1869_periodic_table.png",
+  "license": "Public domain",
+  "credit": "Mendeleev's 1869 periodic table.png — Dmitri Mendeleev — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "archive_solvay",
+  "file": "archive_solvay_1.jpg",
+  "caption": "مؤتمر سولفاي 1927 — بروكسل",
+  "title": "File:Solvay conference 1927.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Solvay_conference_1927.jpg",
+  "license": "Public domain",
+  "credit": "Solvay conference 1927.jpg — Benjamin Couprie — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "portrait_razi",
+  "file": "portrait_razi_1.JPG",
+  "caption": "الرازي في مخطوطة لاتينية (نحو 1250م)",
+  "title": "File:Al-RaziInGerardusCremonensis1250.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Al-RaziInGerardusCremonensis1250.JPG",
+  "license": "Public domain",
+  "credit": "Al-RaziInGerardusCremonensis1250.JPG — Gerard of Cremona — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "portrait_lavoisier",
+  "file": "portrait_lavoisier_1.jpg",
+  "caption": "لافوازييه",
+  "title": "File:Antoine lavoisier.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Antoine_lavoisier.jpg",
+  "license": "Public domain",
+  "credit": "Antoine lavoisier.jpg — Unknown authorUnknown author — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "portrait_mendeleev",
+  "file": "portrait_mendeleev_2.jpg",
+  "caption": "مندلييف",
+  "title": "File:Dmitri Mendeleev.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dmitri_Mendeleev.jpg",
+  "license": "Public domain",
+  "credit": "Dmitri Mendeleev.jpg — Original:  Unknown authorUnknown author Upload:  Germansocie — Public domain — Wikimedia Commons"
+ },
+ {
+  "slot": "portrait_curie",
+  "file": "portrait_curie_1.jpg",
+  "caption": "ماري كوري",
+  "title": "File:Marie Curie c1920.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c1920.jpg",
+  "license": "Public domain",
+  "credit": "Marie Curie c1920.jpg — Henri Manuel — Public domain — Wikimedia Commons"
+ }
+]
